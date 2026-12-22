@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="tg"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Olmoniomuz</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f2f4fa;color:#17213a}
+main{max-width:480px;margin:auto;padding:14px 14px 90px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+h1{font-size:22px;margin:0}h1 span{color:#2456d6}h2{font-size:19px}
+button{font:inherit;cursor:pointer;border:1px solid #d5dbea;background:#fff;border-radius:14px;padding:12px;color:inherit}
+.main{width:100%;background:#2456d6;color:#fff;border:0;font-weight:600;margin-top:14px}
+.main:disabled{opacity:.4}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin-bottom:8px;gap:8px}
+.row:disabled{opacity:.5}.mut{color:#667;font-size:14px}
+.bar{height:8px;background:#dde2f0;border-radius:8px;overflow:hidden;margin:8px 0 14px}.bar i{display:block;height:100%;background:#23a866}
+.opt{display:block;width:100%;margin-bottom:8px}input{font:inherit;width:100%;padding:11px;border-radius:12px;border:1px solid #d5dbea;margin:6px 0 12px}input.ok{border-color:#23a866}input.no{border-color:#d64545}table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px solid #e6e9f2;vertical-align:top}.ok{background:#dcf6e7;border-color:#23a866}.no{background:#fde4e4;border-color:#d64545}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}
+</style></head><body><main>
+<header><h1>Olmoni<span>omuz</span></h1></header><div id="app"></div></main>
+<script>
+const rows=s=>s.split(";").map(x=>x.split("|"));
+const G=rows("Hallo!|Салом!;Guten Morgen!|Субҳ ба хайр!;Guten Tag!|Рӯз ба хайр!;Guten Abend!|Шом ба хайр!;Gute Nacht!|Шаб ба хайр!;Tschüss!|Хайр!;Auf Wiedersehen!|То боздид!;Bis morgen!|То пагоҳ!");
+const I=rows("Wie heißt du?|Номи ту чист?;Ich heiße Buzurgmehr.|Номи ман Бузургмеҳр аст.;Wie ist dein Name?|Номи ту чист?;Mein Name ist Buzurgmehr.|Номи ман Бузургмеҳр аст.;Wer bist du?|Ту кистӣ?;Ich bin Buzurgmehr.|Ман Бузургмеҳр ҳастам.");
+const D=rows("A: Hallo! Wie heißt du?|Салом! Номи ту чист?;B: Hallo! Ich heiße Ali.|Салом! Номи ман Алӣ аст.;A: Freut mich!|Аз шиносоӣ хушҳолам!;B: Mich auch!|Ман ҳам!");
+const C=rows("Woher kommst du?|Ту аз куҷо ҳастӣ?;Ich komme aus Tadschikistan.|Ман аз Тоҷикистон ҳастам.;Wo wohnst du?|Ту дар куҷо зиндагӣ мекунӣ?;Ich wohne in Duschanbe.|Ман дар Душанбе зиндагӣ мекунам.;Wie alt bist du?|Ту чандсола ҳастӣ?;Ich bin 18 Jahre alt.|Ман 18-сола ҳастам.");
+const P=["ich","du","er/sie/es","wir","ihr","sie/Sie"];
+const V=[["heißen — ном доштан","heiße heißt heißt heißen heißt heißen"],["sein — будан","bin bist ist sind seid sind"],["kommen — омадан","komme kommst kommt kommen kommt kommen"],["wohnen — зиндагӣ кардан","wohne wohnst wohnt wohnen wohnt wohnen"]];
+const E1=[["Ich ___ Ali. (heißen)","heiße"],["Du ___ Sara. (sein)","bist"],["Er ___ aus Tadschikistan. (kommen)","kommt"],["Wir ___ in Duschanbe. (wohnen)","wohnen"],["Sie ___ 18 Jahre alt. (sein)","ist/sind"]];
+const E2=[["Номи ман Фарҳод аст.","Ich heiße Farhod/Mein Name ist Farhod"],["Ман аз Тоҷикистон ҳастам.","Ich komme aus Tadschikistan/Ich bin aus Tadschikistan"],["Ман дар Душанбе зиндагӣ мекунам.","Ich wohne in Duschanbe"],["Ту чандсола ҳастӣ?","Wie alt bist du"],["Ӯ Мадина аст.","Sie ist Madina/Sie heißt Madina"]];
+const E3=[["A: Hallo! Wie ___ du?","heißt"],["B: Ich ___ Ahmad.","heiße/bin"],["A: Woher ___ du?","kommst"],["B: Ich ___ aus Tadschikistan.","komme/bin"],["A: Wo ___ du?","wohnst"],["B: Ich ___ in Duschanbe.","wohne"]];
+/* аввалин вариант — ҷавоби дуруст */
+const Q=[["Ich ___ Buzurgmehr.","bin","bist","ist"],["Wie ___ du?","heißt","heiße","heißen"],["Du ___ Ali.","bist","bin","sind"],["Ich ___ aus Tadschikistan.","komme","kommt","kommen"],["Wo ___ du?","wohnst","wohne","wohnt"],["Guten Morgen! — Маъно?","Субҳ ба хайр","Шаб ба хайр","Хайр"],["Ich ___ 18 Jahre alt.","bin","ist","bist"],["Wie heißt du? — Ҷавоби дуруст?","Ich heiße Ali.","Ich wohne in Duschanbe.","Ich komme aus Deutschland."],["Wir ___ Freunde.","sind","ist","seid"],["Woher kommst du? — Ҷавоби дуруст?","Ich komme aus Tadschikistan.","Ich bin 18 Jahre alt.","Ich heiße Sara."]];
+const L=rows("Begrüßung und Vorstellung|Салом ва шиносоӣ;Zahlen und Länder|Рақамҳо ва кишварҳо;Familie|Оила;Berufe|Касбҳо;Sprachen und Hobbys|Забонҳо ва шавқҳо;Tagesablauf|Реҷаи рӯз;Uhrzeit und Termine|Вақт ва вохӯриҳо;Essen und Trinken|Хӯрок ва нӯшокиҳо;Im Restaurant|Дар тарабхона;Einkaufen|Харид;Wohnung und Möbel|Манзил ва мебел;Wiederholung A1.1|Такрори қисми аввал;Stadt und Orientierung|Шаҳр ва роҳнамоӣ;Verkehr und Reisen|Нақлиёт ва сафар;Freizeit und Wochenende|Истироҳат;Aktivitäten und Ausflüge|Фаъолият ва саёҳат;Körper und Gesundheit|Бадан ва саломатӣ;Kleidung und Wetter|Либос ва ҳаво;Alltag und Haushalt|Рӯзгор ва корҳои хона;Schule und Lernen|Мактаб ва омӯзиш;Kommunikation|Муошират;Einladungen und Feste|Даъват ва ҷашнҳо;Pläne und Wünsche|Нақшаҳо ва хоҳишҳо;Abschlussprüfung A1|Имтиҳони ҷамъбастӣ");
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const app=document.getElementById("app");let step=-1,qi=0,score=0;
+const mix=a=>[...a].sort(()=>Math.random()-.5);
+function say(x){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x.replace(/^[AB]: /,""));u.lang="de-DE";u.rate=.85;speechSynthesis.speak(u)}
+function el(tag,txt,cls,fn){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(fn)e.onclick=fn;app.appendChild(e);return e}
+function go(n){step=n;draw();scrollTo(0,0)}
+const next=()=>el("button","Давом →","main",()=>go(step+1));
+function list(a){a.forEach(w=>{el("button",null,"row",()=>say(w[0])).innerHTML="<span><b>"+w[0]+"</b><br><span class='mut'>"+w[1]+"</span></span><span>🔈</span>"})}
+function verbs(ids){ids.forEach(i=>{el("h2",V[i][0]);const f=V[i][1].split(" ");el("div",null,"card").innerHTML="<table>"+P.map((p,j)=>"<tr><td>"+p+"</td><td><b>"+f[j]+"</b></td></tr>").join("")+"</table>"})}
+const norm=s=>s.toLowerCase().replace(/ß/g,"ss").replace(/[.?!,]/g,"").replace(/\s+/g," ").trim();
+function exercise(title,items){el("h2",title);const f=items.map(x=>{el("div",x[0]);const i=el("input");i.autocapitalize="off";i.autocomplete="off";i.spellcheck=false;return[i,x[1],el("div","","mut")]});
+el("button","Санҷидан","opt",()=>f.forEach(([i,a,m])=>{const ok=a.split("/").some(v=>norm(v)==norm(i.value));i.className=ok?"ok":"no";m.textContent=ok?"✅":"Ҷавоб: "+a.replace(/\//g," ё ")}));next()}
+function quiz(){const Q=cur;const q=Q[qi];el("p","Тест "+(qi+1)+" / "+Q.length,"mut");el("h2",q[0]);let done=false,n;const bs=mix(q.slice(1)).map(o=>el("button",o,"opt",function(){if(done)return;done=true;bs.forEach(b=>{if(b.textContent==q[1])b.classList.add("ok")});if(o==q[1])score++;else this.classList.add("no");n.disabled=false}));
+n=el("button","Давом →","main",()=>{if(++qi<Q.length)draw();else go(step+1)});n.disabled=true}
+function result(){const need=Math.ceil(cur.length*.6),ok=score>=need;if(ok)store.set("a1_l"+(lesson+1),"1");el("h2",ok?"🏆 Дарс гузашт!":"Аз нав кӯшиш кунед");el("div",score+" / "+cur.length+" (барои гузаштан "+need+" лозим)","card");el("button","Такрори дарс","opt",()=>{start();go(0)});if(ok&&lesson<23)el("button","Дарси "+(lesson+2)+" →","opt",()=>{lesson++;go(0)});el("button","Ба рӯйхат","main",()=>go(-1))}
+window.Q1=Q;let lesson=0;
+const S1=[
+()=>{el("h2","1. Салом додан — Begrüßung");el("p","Мақсад: салом додан, худро муаррифӣ кардан, гуфтани ном, кишвар ва ҷои зист.","mut");list(G);next()},
+()=>{el("h2","2. Худро муаррифӣ кардан");list(I);el("h2","Муколама");list(D);next()},
+()=>{el("h2","3. Грамматика");verbs([0,1]);next()},
+()=>{el("h2","4. Кишвар ва истиқомат");list(C);verbs([2,3]);next()},
+()=>exercise("Машқи 1: Ҷойи холиро пур кунед",E1),
+()=>exercise("Машқи 2: Ба олмонӣ тарҷума кунед",E2),
+()=>exercise("Машқи 3: Муколамаро пур кунед",E3),
+quiz,result];
+
+const N=rows("0 — null|сифр;1 — eins|як;2 — zwei|ду;3 — drei|се;4 — vier|чор;5 — fünf|панҷ;6 — sechs|шаш;7 — sieben|ҳафт;8 — acht|ҳашт;9 — neun|нӯҳ;10 — zehn|даҳ;11 — elf|ёздаҳ;12 — zwölf|дувоздаҳ;13 — dreizehn|сездаҳ;16 — sechzehn|шонздаҳ;17 — siebzehn|ҳабдаҳ;20 — zwanzig|бист;21 — einundzwanzig|бисту як;30 — dreißig|сӣ;100 — hundert|сад");
+const K=rows("Tadschikistan|Тоҷикистон;Deutschland|Олмон;Österreich|Австрия;Russland|Русия;Usbekistan|Ӯзбекистон;China|Чин;die Schweiz (aus der Schweiz)|Швейтсария;die Türkei (aus der Türkei)|Туркия");
+const D2=rows("A: Woher kommst du?|Ту аз куҷо ҳастӣ?;B: Ich komme aus Tadschikistan.|Ман аз Тоҷикистон ҳастам.;A: Wohnst du in Duschanbe?|Ту дар Душанбе зиндагӣ мекунӣ?;B: Nein, ich wohne in Chudschand.|Не, ман дар Хуҷанд зиндагӣ мекунам.;A: Wie ist deine Telefonnummer?|Рақами телефонат чанд аст?;B: Null, neun, zwei, sieben.|Сифр, нӯҳ, ду, ҳафт.");
+const F1=[["___ kommst du? — Aus Deutschland.","Woher"],["___ wohnst du? — In Berlin.","Wo"],["___ heißt du? — Ali.","Wie"],["___ ist das? — Das ist Madina.","Wer"],["___ alt bist du? — 20.","Wie"]];
+const F2=[["7 (бо ҳарф)","sieben"],["12 (бо ҳарф)","zwölf"],["16 (бо ҳарф)","sechzehn"],["21 (бо ҳарф)","einundzwanzig"],["30 (бо ҳарф)","dreißig"]];
+const F3=[["Ту аз Олмон ҳастӣ?","Kommst du aus Deutschland/Bist du aus Deutschland"],["Ту дар куҷо зиндагӣ мекунӣ?","Wo wohnst du"],["Бале, ман дар Душанбе зиндагӣ мекунам.","Ja, ich wohne in Duschanbe"]];
+const Q2=[["3 — ?","drei","zwei","vier"],["17 — ?","siebzehn","siebenzehn","siebzig"],["21 — ?","einundzwanzig","zwanzigeins","zwölf"],["___ kommst du? — Aus Russland.","Woher","Wo","Wer"],["___ wohnst du? — In Duschanbe.","Wo","Woher","Was"],["Саволи ҳа/не кадом аст?","Wohnst du in Berlin?","Wo wohnst du?","Du wohnst in Berlin."],["Kommst du aus China? — Ҷавоб?","Ja, ich komme aus China.","Ich heiße China.","Ich bin 10."],["Олмонӣ: Олмон","Deutschland","Österreich","Russland"],["Ich komme aus ___ Schweiz.","der","die","das"],["100 — ?","hundert","zehn","tausend"]];
+const S2=[
+()=>{el("h2","1. Рақамҳо — Zahlen");list(N);next()},
+()=>{el("h2","2. Кишварҳо — Länder");list(K);next()},
+()=>{el("h2","3. Муколама");list(D2);next()},
+()=>{el("h2","4. Саволҳои W");list(rows("Wer?|Кӣ?;Was?|Чӣ?;Wie?|Чӣ хел?;Wo?|Дар куҷо?;Woher?|Аз куҷо?"));el("div","Дар саволи W феъл дар ҷои дуюм меояд: Wo wohnst du?","card");el("h2","Саволи ҳа / не");el("div","Феъл дар аввал меояд: Wohnst du in Berlin? — Ja. / Nein.","card");next()},
+()=>exercise("Машқи 1: Калимаи саволиро нависед",F1),
+()=>exercise("Машқи 2: Рақамро нависед",F2),
+()=>exercise("Машқи 3: Ба олмонӣ тарҷума кунед",F3),
+quiz,result];
+
+const M=rows("die Familie|оила;die Eltern|падару модар;der Vater|падар;die Mutter|модар;der Sohn|писар;die Tochter|духтар;der Bruder|бародар;die Schwester|хоҳар;der Großvater|бобо;die Großmutter|бибӣ;der Onkel|амак / тағо;die Tante|амма / хола;das Kind|кӯдак;die Geschwister|бародарону хоҳарон");
+const D3=rows("A: Ist das deine Familie?|Ин оилаи туст?;B: Ja, das ist meine Familie.|Бале, ин оилаи ман аст.;A: Wer ist das?|Ин кист?;B: Das ist mein Bruder. Er heißt Ali.|Ин бародари ман аст. Номаш Алӣ.;A: Hast du Geschwister?|Ту бародар ё хоҳар дорӣ?;B: Ja, ich habe eine Schwester.|Бале, ман як хоҳар дорам.");
+const H1=[["Das ist ___ Vater. (ман)","mein"],["Das ist ___ Mutter. (ман)","meine"],["Ist das ___ Bruder? (ту)","dein"],["Wo sind ___ Eltern? (ту)","deine"],["Das ist ___ Kind. (ман)","mein"]];
+const H2=[["Ich ___ einen Bruder. (haben)","habe"],["___ du Geschwister? (haben)","Hast"],["Er ___ eine Tochter. (haben)","hat"],["Wir ___ zwei Kinder. (haben)","haben"]];
+const H3=[["Ин модари ман аст.","Das ist meine Mutter"],["Падари ту чӣ ном дорад?","Wie heißt dein Vater"],["Ман як хоҳар дорам.","Ich habe eine Schwester"]];
+const Q3=[["падар — ?","der Vater","die Mutter","der Bruder"],["хоҳар — ?","die Schwester","die Tochter","die Tante"],["___ Mutter","die","der","das"],["___ Kind","das","der","die"],["Das ist ___ Schwester.","meine","mein","meinen"],["Das ist ___ Bruder.","mein","meine","meiner"],["Du ___ einen Sohn.","hast","habe","hat"],["Sie (ӯ, зан) ___ zwei Kinder.","hat","habt","hast"],["die Eltern — ?","падару модар","бобою бибӣ","кӯдакон"],["Wer ist das? — Ҷавоб?","Das ist meine Tante.","Ich wohne in Berlin.","Ja, ich habe."]];
+const S3=[
+()=>{el("h2","1. Оила — Familie");list(M);next()},
+()=>{el("h2","2. Муколама");list(D3);next()},
+()=>{el("h2","3. mein / dein");el("div","der, das: mein, dein — mein Vater, dein Kind","card");el("div","die (танҳо ва ҷамъ): meine, deine — meine Mutter, deine Eltern","card");next()},
+()=>{el("h2","4. Феъли haben — доштан");el("div",null,"card").innerHTML="<table>"+"habe hast hat haben habt haben".split(" ").map((f,j)=>"<tr><td>"+P[j]+"</td><td><b>"+f+"</b></td></tr>").join("")+"</table>";el("div","Баъди haben: der → einen (einen Bruder), die → eine, das → ein.","card");next()},
+()=>exercise("Машқи 1: mein, meine, dein, deine",H1),
+()=>exercise("Машқи 2: Феъли haben",H2),
+()=>exercise("Машқи 3: Ба олмонӣ тарҷума кунед",H3),
+quiz,result];
+const X={};
+function add(n,w,d,g,f,t,q){X[n]={w,d,g,f,t,q}}
+add(4,"der Arzt|духтур (мард);die Ärztin|духтур (зан);der Lehrer|муаллим;die Lehrerin|муаллима;der Student|донишҷӯ;der Ingenieur|муҳандис;der Koch|ошпаз;der Fahrer|ронанда;der Verkäufer|фурӯшанда;arbeiten|кор кардан",
+"A: Was bist du von Beruf?|Касби ту чист?;B: Ich bin Lehrer.|Ман муаллимам.;A: Wo arbeitest du?|Дар куҷо кор мекунӣ?;B: Ich arbeite in einer Schule.|Дар мактаб кор мекунам.",
+["Касбро бе артикл мегӯем: Ich bin Arzt.","arbeiten: ich arbeite, du arbeitest, er arbeitet, wir arbeiten."],
+"Ich ___ Student. (sein)|bin~Du ___ in Berlin. (arbeiten)|arbeitest~Er ___ als Koch. (arbeiten)|arbeitet~Was ___ du von Beruf? (sein)|bist",
+"Ман духтурам.|Ich bin Arzt/Ich bin Ärztin~Дар куҷо кор мекунӣ?|Wo arbeitest du",
+"Sie (зан) ist ___.|Lehrerin|Lehrer|Lehrern~Wir ___ in Duschanbe.|arbeiten|arbeitet|arbeite~Ich bin ___ Beruf Fahrer.|von|aus|in~Er ___ Ingenieur.|ist|bist|bin~Ihr ___ viel.|arbeitet|arbeiten|arbeitest~Was ist dein ___?|Beruf|Name der Stadt|Alter");
+add(5,"Deutsch|забони олмонӣ;Tadschikisch|забони тоҷикӣ;Russisch|забони русӣ;Englisch|забони англисӣ;sprechen|гап задан;lernen|омӯхтан;lesen|хондан;schwimmen|шино кардан;spielen|бозӣ кардан;das Hobby|машғулияти дӯстдошта",
+"A: Welche Sprachen sprichst du?|Бо кадом забонҳо гап мезанӣ?;B: Ich spreche Tadschikisch und Russisch.|Тоҷикӣ ва русӣ.;A: Was ist dein Hobby?|Машғулияти дӯстдоштаат чист?;B: Ich spiele gern Fußball.|Ман футболбозиро дӯст медорам.",
+["sprechen: du sprichst, er spricht. lesen: du liest, er liest.","gern баъди феъл меояд: Ich lese gern."],
+"Er ___ Deutsch. (sprechen)|spricht~Du ___ gern. (lesen)|liest~Ich ___ Deutsch. (lernen)|lerne~Wir ___ Fußball. (spielen)|spielen",
+"Ман олмонӣ меомӯзам.|Ich lerne Deutsch~Ман бо хушӣ мехонам.|Ich lese gern",
+"Du ___ gut Russisch.|sprichst|sprechst|spricht~Er ___ ein Buch.|liest|lest|lesen~Ich schwimme ___.|gern|gute|viele~Wir ___ Englisch.|lernen|lernt|lerne~Sie (ӯ) ___ Tennis.|spielt|spielst|spiele~___ Sprachen sprichst du?|Welche|Wer|Wo");
+add(6,"aufstehen|аз хоб хестан;frühstücken|ноништа кардан;arbeiten|кор кардан;einkaufen|харид кардан;fernsehen|телевизор тамошо кардан;anrufen|занг задан;schlafen|хобидан;der Morgen|субҳ;der Abend|шом;die Nacht|шаб",
+"A: Wann stehst du auf?|Кай мехезӣ?;B: Ich stehe um sechs Uhr auf.|Соати шаш мехезам.;A: Was machst du am Abend?|Шом чӣ кор мекунӣ?;B: Ich sehe fern.|Телевизор тамошо мекунам.",
+["Феълҳои ҷудошаванда: пешванд ба охири ҷумла меравад.","aufstehen → Ich stehe früh auf. einkaufen → Er kauft ein."],
+"Ich stehe um 7 Uhr ___.|auf~Er kauft heute ___.|ein~Wir sehen am Abend ___.|fern~Ich rufe dich ___. (anrufen)|an",
+"Ман барвақт мехезам.|Ich stehe früh auf~Ӯ (мард) харид мекунад.|Er kauft ein",
+"Du ___ um 6 Uhr auf.|stehst|stehe|stehen~Ich rufe Mama ___.|an|auf|ein~Er ___ fern.|sieht|seht|sehe~Sie (ӯ) ___ viel.|schläft|schlaft|schlafe~___ stehst du auf?|Wann|Wer|Woher~Wir ___ um 8 Uhr.|frühstücken|frühstückt|frühstücke");
+add(7,"die Uhr|соат;die Stunde|як соат (муддат);die Minute|дақиқа;heute|имрӯз;morgen|пагоҳ;Montag|душанбе;Freitag|ҷумъа;Sonntag|якшанбе;der Termin|вақти таъиншуда;halb|ним",
+"A: Wie spät ist es?|Соат чанд?;B: Es ist halb drei.|Дуюним.;A: Hast du am Montag Zeit?|Рӯзи душанбе вақт дорӣ?;B: Ja, von zwei bis vier.|Ҳа, аз ду то чор.",
+["um — соати аниқ: um 5 Uhr. am — рӯз: am Montag.","von ... bis — аз ... то. halb drei = 2:30."],
+"Der Termin ist ___ 10 Uhr.|um~Ich komme ___ Freitag.|am~Ich arbeite ___ 9 bis 17 Uhr.|von~Wie ___ ist es?|spät",
+"Соат чанд аст?|Wie spät ist es/Wie viel Uhr ist es~Ман пагоҳ меоям.|Ich komme morgen/Morgen komme ich",
+"2:30 — ?|halb drei|halb zwei|drei Uhr~___ Sonntag schlafe ich.|Am|Um|Von~Der Film beginnt ___ 8 Uhr.|um|am|in~Von Montag ___ Freitag.|bis|um|am~душанбе — ?|Montag|Sonntag|Freitag~Es ist fünf ___.|Uhr|Stunde|Zeit");
+add(8,"das Brot|нон;das Wasser|об;der Tee|чой;der Kaffee|қаҳва;die Milch|шир;das Fleisch|гӯшт;der Reis|биринҷ;der Apfel|себ;das Gemüse|сабзавот;trinken|нӯшидан",
+"A: Was möchtest du trinken?|Чӣ нӯшидан мехоҳӣ?;B: Ich möchte Tee, bitte.|Лутфан, чой.;A: Magst du Fleisch?|Гӯштро дӯст медорӣ?;B: Ja, sehr.|Ҳа, бисёр.",
+["möchten (мехостам): ich möchte, du möchtest, er möchte.","mögen (дӯст доштан): ich mag, du magst, er mag, wir mögen."],
+"Ich ___ einen Tee. (möchten)|möchte~Du ___ Äpfel. (mögen)|magst~Er ___ Kaffee. (möchten)|möchte~Wir ___ Reis. (mögen)|mögen",
+"Ман об мехоҳам.|Ich möchte Wasser~Ман чойро дӯст медорам.|Ich mag Tee",
+"Ich ___ keine Milch.|mag|magst|mögen~___ du Brot?|Möchtest|Möchte|Möchten~Er ___ Fisch.|mag|magt|magst~себ — ?|der Apfel|das Brot|der Reis~Wir ___ Wasser.|trinken|trinkt|trinke~___ Fleisch|das|der|die");
+add(9,"die Speisekarte|меню;der Kellner|пешхизмат;die Suppe|шӯрбо;der Salat|хӯриш;das Getränk|нӯшокӣ;bestellen|фармоиш додан;bezahlen|пул додан;die Rechnung|ҳисоб;lecker|бомаза;der Tisch|миз",
+"A: Was nehmen Sie?|Чӣ мегиред?;B: Ich nehme die Suppe und einen Salat.|Шӯрбо ва хӯриш.;B: Die Rechnung, bitte.|Лутфан, ҳисоб.;A: Das macht zehn Euro.|Даҳ евро мешавад.",
+["Akkusativ: der → den / einen. die ва das тағйир намеёбанд.","Ich nehme den Salat. Ich nehme einen Kaffee."],
+"Ich nehme ___ Salat. (der)|den~Er bestellt ___ Tee. (ein, der)|einen~Wir nehmen ___ Suppe. (die)|die~Sie trinkt ___ Wasser. (ein, das)|ein",
+"Лутфан, ҳисоб.|Die Rechnung bitte~Ман шӯрборо мегирам.|Ich nehme die Suppe",
+"Ich möchte ___ Kaffee.|einen|ein|eine~Er nimmt ___ Salat.|den|der|das~Die Suppe ist ___.|lecker|bezahlen|Tisch~Wir möchten ___.|bezahlen|Rechnung|bezahlt~Ich nehme ___ Pizza.|eine|einen|ein~меню — ?|die Speisekarte|die Rechnung|das Getränk");
+add(10,"der Markt|бозор;das Geschäft|мағоза;kaufen|харидан;kosten|арзидан;teuer|қимат;billig|арзон;das Kilo|кило;die Flasche|шиша;das Geld|пул;der Preis|нарх",
+"A: Was kostet ein Kilo Äpfel?|Як кило себ чанд пул?;B: Zwei Euro.|Ду евро.;A: Das ist billig. Ich nehme drei Kilo.|Арзон. Се кило мегирам.;B: Sonst noch etwas?|Боз чизе?",
+["Was kostet ...? — барои як чиз. Was kosten ...? — барои чанд чиз.","Баъди миқдор: zwei Kilo, drei Flaschen Wasser."],
+"Was ___ das Brot? (kosten)|kostet~Was ___ die Äpfel? (kosten)|kosten~Ich ___ Gemüse. (kaufen)|kaufe~Zwei ___ Wasser, bitte. (die Flasche)|Flaschen",
+"Ин чанд пул?|Was kostet das/Wie viel kostet das~Ин хеле қимат аст.|Das ist sehr teuer",
+"арзон — ?|billig|teuer|lecker~Was ___ die Tomaten?|kosten|kostet|koste~Ein ___ Reis, bitte.|Kilo|Preis|Geld~Du ___ Milch.|kaufst|kauft|kaufe~нарх — ?|der Preis|das Geld|der Markt~Drei ___ Milch.|Flaschen|Flasche|Kilos");
+add(11,"die Wohnung|манзил;das Zimmer|ҳуҷра;die Küche|ошхона;das Bad|ҳаммом;das Bett|кат;der Stuhl|курсӣ;der Schrank|ҷевон;das Sofa|диван;groß|калон;klein|хурд",
+"A: Wie ist deine Wohnung?|Манзилат чӣ хел аст?;B: Sie ist klein, aber schön.|Хурд, вале зебо.;A: Gibt es einen Balkon?|Балкон ҳаст?;B: Nein, es gibt keinen Balkon.|Не, балкон нест.",
+["es gibt + Akkusativ — ҳаст: Es gibt einen Tisch.","Инкор: keinen (der), keine (die), kein (das)."],
+"Es gibt ___ Schrank. (ein, der)|einen~Es gibt ___ Küche. (ein, die)|eine~Es gibt ___ Bett. (ein, das)|ein~Es ___ zwei Zimmer.|gibt",
+"Манзил калон аст.|Die Wohnung ist groß~Дар он ҷо диван ҳаст.|Es gibt ein Sofa/Dort gibt es ein Sofa/Es gibt dort ein Sofa",
+"___ Küche|die|der|das~___ Zimmer|das|die|der~Es gibt ___ Stuhl.|einen|ein|eine~Es gibt ___ Sofa.|kein|keinen|keine~хурд — ?|klein|groß|teuer~кат — ?|das Bett|das Bad|der Stuhl");
+add(13,"die Stadt|шаҳр;die Straße|кӯча;der Bahnhof|вокзал;die Apotheke|дорухона;die Bank|бонк;die Post|почта;links|чап;rechts|рост;geradeaus|рост ба пеш;neben|дар паҳлӯи",
+"A: Entschuldigung, wo ist die Bank?|Бубахшед, бонк куҷост?;B: Gehen Sie geradeaus und dann links.|Рост равед, баъд ба чап.;A: Ist es weit?|Дур аст?;B: Nein, sie ist neben der Post.|Не, дар паҳлӯи почта.",
+["Ҷойгиршавӣ (Wo?) — Dativ: der/das → dem, die → der.","in dem = im. neben der Post, in der Stadt, neben dem Bahnhof."],
+"Die Bank ist neben ___ Post. (die)|der~Er ist ___ Bahnhof. (in dem)|im~Die Apotheke ist neben ___ Bahnhof. (der)|dem~Ich wohne in ___ Stadt. (die)|der",
+"Дорухона куҷост?|Wo ist die Apotheke/Wo ist eine Apotheke~Ба чап равед.|Gehen Sie links/Gehen Sie nach links",
+"чап — ?|links|rechts|geradeaus~Ich bin in ___ Schule.|der|die|das~Das Café ist neben ___ Bahnhof.|dem|der|den~___ Sie geradeaus!|Gehen|Gehst|Geht ihr~вокзал — ?|der Bahnhof|die Post|die Straße~Wir sind ___ Park. (der)|im|in der|ins die");
+add(14,"der Bus|автобус;der Zug|қатора;das Auto|мошин;das Flugzeug|ҳавопаймо;die Fahrkarte|чипта;fahren|савора рафтан;gehen|пиёда рафтан;nehmen|гирифтан;umsteigen|нақлиётро иваз кардан;die Reise|сафар",
+"A: Wie fährst du zur Arbeit?|Ба кор бо чӣ меравӣ?;B: Ich fahre mit dem Bus.|Бо автобус.;A: Musst du umsteigen?|Бояд иваз кунӣ?;B: Ja, ich nehme dann die U-Bahn.|Ҳа, баъд метро мегирам.",
+["fahren: du fährst, er fährt. nehmen: du nimmst, er nimmt.","mit + Dativ: mit dem Bus, mit dem Zug, mit der U-Bahn."],
+"Er ___ nach Berlin. (fahren)|fährt~Du ___ den Bus. (nehmen)|nimmst~Ich fahre mit ___ Zug.|dem~Ich ___ zu Fuß. (gehen)|gehe",
+"Ман бо автобус меравам.|Ich fahre mit dem Bus~Чипта чанд пул?|Was kostet die Fahrkarte/Wie viel kostet die Fahrkarte/Was kostet eine Fahrkarte",
+"Du ___ mit dem Auto.|fährst|fahrst|fährt~Sie (ӯ) ___ ein Taxi.|nimmt|nehmt|nimmst~mit ___ U-Bahn|der|dem|die~қатора — ?|der Zug|der Bus|das Flugzeug~Wir ___ nach Dresden.|fahren|fahrt|fährt~чипта — ?|die Fahrkarte|die Reise|die Rechnung");
+add(15,"das Wochenende|охири ҳафта;die Freizeit|вақти холӣ;tanzen|рақсидан;kochen|хӯрок пухтан;besuchen|хабар гирифтан;das Kino|кинотеатр;der Park|боғ;die Musik|мусиқӣ;hören|шунидан;machen|кардан",
+"A: Was hast du am Wochenende gemacht?|Охири ҳафта чӣ кор кардӣ?;B: Ich habe Fußball gespielt.|Футбол бозӣ кардам.;A: Und am Sonntag?|Якшанбе-чӣ?;B: Ich habe meine Oma besucht.|Бибиамро хабар гирифтам.",
+["Perfekt (гузашта) = haben + Partizip II дар охир.","ge...t: gemacht, gespielt, gekocht, gehört. besuchen → besucht."],
+"Ich ___ Fußball gespielt.|habe~Er hat Plov ___. (kochen)|gekocht~Wir haben Musik ___. (hören)|gehört~Du ___ viel gemacht.|hast",
+"Ман мусиқӣ шунидам.|Ich habe Musik gehört~Ту чӣ кор кардӣ?|Was hast du gemacht",
+"machen → ?|gemacht|gemachen|macht ge~spielen → ?|gespielt|spielte ge|gespielen~besuchen → ?|besucht|gebesucht|besuchen ge~Sie (ӯ) ___ getanzt.|hat|habt|habe~Ihr ___ gekocht.|habt|haben|hat~Ich habe im Park ___.|gespielt|spielen|spiele");
+add(16,"der Ausflug|саёҳати кӯтоҳ;der Berg|кӯҳ;der See|кӯл;reisen|сафар кардан;wandern|пиёда гаштан (дар табиат);fliegen|парвоз кардан;kommen|омадан;bleiben|мондан;gestern|дирӯз;schön|зебо",
+"A: Wo bist du gestern gewesen?|Дирӯз куҷо будӣ?;B: Ich bin in die Berge gefahren.|Ба кӯҳ рафтам.;A: Wie war es?|Чӣ хел буд?;B: Es war sehr schön.|Хеле зебо буд.",
+["Феълҳои ҳаракат дар Perfekt бо sein меоянд.","gegangen, gefahren, geflogen, gekommen, gewandert; bleiben → geblieben."],
+"Ich ___ nach Chudschand gefahren.|bin~Er ___ nach Berlin geflogen.|ist~Wir sind zu Hause ___. (bleiben)|geblieben~Du bist spät ___. (kommen)|gekommen",
+"Ман ба хона рафтам.|Ich bin nach Hause gegangen/Ich bin nach Hause gefahren~Ӯ (мард) дирӯз омад.|Er ist gestern gekommen/Gestern ist er gekommen",
+"fahren → ?|ist gefahren|hat gefahrt|ist gefahrt~Wir ___ gewandert.|sind|haben|seid~fliegen → ?|geflogen|gefliegt|geflugen~gehen → ?|gegangen|gegeht|gegehen~кӯл — ?|der See|der Berg|der Ausflug~дирӯз — ?|gestern|heute|morgen");
+add(17,"der Kopf|сар;der Bauch|шикам;das Auge|чашм;die Hand|даст;das Bein|пой;der Zahn|дандон;krank|бемор;gesund|солим;die Schmerzen|дард;das Fieber|таб",
+"A: Was fehlt Ihnen?|Чӣ шикоят доред?;B: Ich habe Kopfschmerzen.|Сарам дард мекунад.;A: Trinken Sie viel Wasser!|Оби бисёр нӯшед!;B: Danke, Herr Doktor.|Раҳмат, духтур.",
+["Imperativ (амр): Sie — Trinken Sie! du — Trink! ihr — Trinkt!","sein: Seien Sie ruhig! Sei ruhig!"],
+"___ Sie viel Wasser! (trinken)|Trinken~___ nach Hause! (gehen, du)|Geh~___ Sie im Bett! (bleiben)|Bleiben~___ bitte! (kommen, ihr)|Kommt",
+"Сарам дард мекунад.|Ich habe Kopfschmerzen/Mein Kopf tut weh~Ман беморам.|Ich bin krank",
+"___ Sie bitte den Mund auf!|Machen|Mach|Macht~du: ___ viel!|Schlaf|Schläfst|Schlafen~шикам — ?|der Bauch|das Bein|der Kopf~солим — ?|gesund|krank|schön~Ich habe ___.|Fieber|krank|gesund~___ Hand|die|der|das");
+add(18,"das Hemd|курта;die Hose|шим;das Kleid|куртаи занона;die Jacke|куртка;die Schuhe|пойафзол;warm|гарм;kalt|хунук;die Sonne|офтоб;der Regen|борон;der Schnee|барф",
+"A: Wie ist das Wetter?|Ҳаво чӣ хел аст?;B: Es ist kalt und es regnet.|Хунук аст ва борон меборад.;A: Zieh eine warme Jacke an!|Куртаи гарм пӯш!;B: Gute Idee.|Фикри хуб.",
+["Сифат баъди sein тағйир намеёбад: Die Jacke ist neu.","Пеш аз исм баъди ein: ein neuer Rock, eine neue Jacke, ein neues Hemd."],
+"Das ist eine ___ Jacke. (neu)|neue~Das ist ein ___ Hemd. (neu)|neues~Das ist ein ___ Mantel. (neu)|neuer~Die Hose ist ___. (neu)|neu",
+"Ҳаво гарм аст.|Es ist warm/Das Wetter ist warm~Борон меборад.|Es regnet",
+"ein ___ Kleid|schönes|schöner|schöne~eine ___ Hose|schwarze|schwarzer|schwarzes~Der Tag ist ___.|kalt|kalte|kalter~Es ___.|schneit|Schnee|schneien~пойафзол — ?|die Schuhe|die Hose|das Hemd~офтоб — ?|die Sonne|der Regen|der Schnee");
+add(19,"putzen|тоза кардан;waschen|шустан;aufräumen|ғундоштан;bügeln|дарзмол кардан;das Geschirr|зарфҳо;die Wäsche|ҷомашӯӣ;der Müll|партов;helfen|ёрӣ додан;müssen|бояд;können|тавонистан",
+"A: Kannst du mir helfen?|Ба ман ёрӣ дода метавонӣ?;B: Ja. Was muss ich machen?|Ҳа. Чӣ бояд кунам?;A: Du musst das Geschirr waschen.|Бояд зарф шӯӣ.;B: Kein Problem.|Мушкил нест.",
+["müssen: ich muss, du musst, er muss. können: ich kann, du kannst, er kann.","Феъли асосӣ (infinitiv) дар охири ҷумла меояд."],
+"Ich ___ heute putzen. (müssen)|muss~Du ___ gut kochen. (können)|kannst~Er ___ aufräumen. (müssen)|muss~Wir können dir ___. (helfen)|helfen",
+"Ман бояд кор кунам.|Ich muss arbeiten~Ту шино карда метавонӣ?|Kannst du schwimmen",
+"Du ___ lernen.|musst|muss|müssen~Er ___ Deutsch sprechen.|kann|kannt|kannst~Ich muss das Zimmer ___.|aufräumen|räume auf|aufgeräumt~Wir ___ gehen.|müssen|müsst|muss~партов — ?|der Müll|die Wäsche|das Geschirr~Ihr ___ kommen.|könnt|können|kann");
+add(20,"die Schule|мактаб;der Unterricht|дарс (машғулият);die Prüfung|имтиҳон;das Heft|дафтар;der Kuli|ручка;die Frage|савол;die Antwort|ҷавоб;verstehen|фаҳмидан;wiederholen|такрор кардан;schreiben|навиштан",
+"A: Verstehen Sie die Frage?|Саволро мефаҳмед?;B: Nein. Können Sie das wiederholen?|Не. Такрор карда метавонед?;A: Natürlich.|Албатта.;B: Darf ich das aufschreiben?|Мумкин нависам?",
+["Modalverben: müssen (бояд), können (тавонистан), wollen (хостан), dürfen (иҷозат), sollen (супориш).","Ҳамаашон феъли дуюмро ба охир мефиристанд."],
+"Ich ___ Deutsch lernen. (wollen)|will~___ ich fragen? (dürfen)|Darf~Du ___ mehr lesen. (sollen)|sollst~Er kann gut ___. (schreiben)|schreiben",
+"Ман саволро намефаҳмам.|Ich verstehe die Frage nicht~Такрор кунед, лутфан.|Wiederholen Sie bitte/Bitte wiederholen Sie",
+"Er ___ Arzt werden.|will|willt|wollt~___ du kommen?|Kannst|Kann|Könnt~Hier ___ man nicht rauchen.|darf|darfst|dürfen~имтиҳон — ?|die Prüfung|die Frage|der Unterricht~ҷавоб — ?|die Antwort|die Frage|das Heft~Wir müssen die Wörter ___.|wiederholen|wiederholt|wiederhole");
+add(21,"die Nachricht|паём;der Brief|мактуб;die E-Mail|почтаи электронӣ;das Handy|телефони мобилӣ;anrufen|занг задан;schicken|фиристодан;antworten|ҷавоб додан;geben|додан;zeigen|нишон додан;danken|ташаккур гуфтан",
+"A: Kannst du mir deine Nummer geben?|Рақаматро ба ман медиҳӣ?;B: Ja, ich schicke dir eine Nachricht.|Ҳа, ба ту паём мефиристам.;A: Danke. Ich antworte dir heute.|Раҳмат. Имрӯз ҷавоб медиҳам.;B: Gut, bis dann!|Хуб, то дидан!",
+["Dativ (ба кӣ?): ich → mir, du → dir, er → ihm, sie → ihr, Sie → Ihnen.","helfen, danken, antworten бо Dativ меоянд."],
+"Gib ___ bitte das Buch! (ich)|mir~Ich helfe ___. (du)|dir~Er dankt ___. (сиз, Sie)|Ihnen~Ich antworte ___. (er)|ihm",
+"Ба ман занг зан.|Ruf mich an/Ruf mich bitte an~Ман ба ту ёрӣ медиҳам.|Ich helfe dir",
+"Ich schicke ___ (du) ein Foto.|dir|dich|du~Er hilft ___ (ich).|mir|mich|ich~Wie geht es ___ (Sie)?|Ihnen|Sie|Ihr~Ich zeige ___ (sie, зан) die Stadt.|ihr|ihm|er~мактуб — ?|der Brief|die Nachricht|das Handy~Ich danke ___.|dir|dich|du");
+add(22,"die Einladung|даъватнома;die Party|базм;der Geburtstag|зодрӯз;die Hochzeit|тӯй;das Geschenk|тӯҳфа;der Gast|меҳмон;einladen|даъват кардан;feiern|ҷашн гирифтан;mitbringen|бо худ овардан;Herzlichen Glückwunsch|табрик мекунам",
+"A: Ich will am Samstag feiern. Kommst du?|Шанбе ҷашн мегирам. Меоӣ?;B: Gern! Darf ich meinen Bruder mitbringen?|Бо хушӣ! Бародарамро оварданам мумкин?;A: Natürlich.|Албатта.;B: Herzlichen Glückwunsch!|Табрик мекунам!",
+["wollen (хостан): ich will, du willst, er will.","dürfen (иҷозат): ich darf, du darfst, er darf."],
+"Ich ___ eine Party machen. (wollen)|will~___ du kommen? (wollen)|Willst~Er ___ nicht kommen. (dürfen)|darf~Ich lade dich ___. (einladen)|ein",
+"Ман туро даъват мекунам.|Ich lade dich ein~Зодрӯз муборак!|Herzlichen Glückwunsch zum Geburtstag/Alles Gute zum Geburtstag",
+"Wir ___ tanzen.|wollen|wollt|will~Du ___ hier sitzen.|darfst|darf|dürfen~тӯҳфа — ?|das Geschenk|der Gast|die Einladung~тӯй — ?|die Hochzeit|der Geburtstag|die Party~Bring Kuchen ___!|mit|ein|auf~Er ___ heute feiern.|will|willst|wollen");
+add(23,"der Plan|нақша;der Wunsch|хоҳиш;der Traum|орзу;studieren|дар донишгоҳ хондан;das Studium|таҳсил;die Ausbildung|омӯзиши касбӣ;die Zukunft|оянда;nächstes Jahr|соли оянда;bald|ба зудӣ;hoffen|умед доштан",
+"A: Was sind deine Pläne?|Нақшаҳоят чист?;B: Nächstes Jahr möchte ich in Deutschland studieren.|Соли оянда дар Олмон хондан мехоҳам.;A: Was willst du studieren?|Чӣ мехонӣ?;B: Ich möchte Ingenieur werden.|Муҳандис шудан мехоҳам.",
+["Феъл дар ҷои дуюм: Morgen lerne ich Deutsch.","Бо möchten infinitiv дар охир: Ich möchte in Berlin studieren."],
+"Morgen ___ ich nach Berlin. (fahren)|fahre~Ich möchte Arzt ___. (шудан)|werden~Bald ___ er. (studieren)|studiert~Ich möchte Deutsch ___. (lernen)|lernen",
+"Ман дар Олмон хондан мехоҳам.|Ich möchte in Deutschland studieren/Ich will in Deutschland studieren~Соли оянда ман меоям.|Nächstes Jahr komme ich/Ich komme nächstes Jahr",
+"Ҷумлаи дуруст?|Heute lerne ich.|Heute ich lerne.|Ich heute lerne.~Ich möchte ein Auto ___.|kaufen|kaufe|gekauft~орзу — ?|der Traum|der Plan|die Zukunft~Nächstes Jahr ___ wir.|heiraten|wir heiraten|heiratet~таҳсил — ?|das Studium|der Wunsch|die Schule~Ich ___, du kommst.|hoffe|hoffst|hoffen");
+
+const pairs=s=>s.split("~").map(x=>x.split("|"));
+const ALL=[Q,Q2,Q3];
+function vocabQ(words){return mix(words).slice(0,4).map(w=>[w[0]+" — ?",w[1],...mix(words.filter(x=>x[1]!=w[1])).slice(0,2).map(x=>x[1])])}
+const S=[S1,S2,S3];
+for(let n=4;n<=24;n++){const x=X[n];if(!x)continue;const W=rows(x.w);ALL[n-1]=pairs(x.q);
+S[n-1]=[
+()=>{el("h2","1. Калимаҳо — Wortschatz");list(W);next()},
+()=>{el("h2","2. Муколама");list(rows(x.d));next()},
+()=>{el("h2","3. Грамматика");x.g.forEach(t=>el("div",t,"card"));next()},
+()=>exercise("Машқи 1: Ҷойи холиро пур кунед",pairs(x.f)),
+()=>exercise("Машқи 2: Ба олмонӣ тарҷума кунед",pairs(x.t)),
+quiz,result];}
+const intro=t=>[()=>{el("h2",t);el("div","Ҳама чизи омӯхтаатонро месанҷем. Барои гузаштан 60% лозим.","card");next()},quiz,result];
+S[11]=intro("Такрори A1.1 — Prüfung");S[23]=intro("Имтиҳони ҷамъбастии A1");
+let cur=[];
+function makeQuiz(){if(lesson==11)return mix(ALL.slice(0,11).flat()).slice(0,20);
+if(lesson==23)return mix(ALL.filter(Boolean).flat()).slice(0,30);
+const x=X[lesson+1];return x?mix(ALL[lesson].concat(vocabQ(rows(x.w)))):ALL[lesson]}
+const start=()=>{qi=0;score=0;cur=makeQuiz()};
+function draw(){app.innerHTML="";const has=i=>!!store.get("a1_l"+(i+1));
+if(step<0){const done=L.map((l,i)=>i).filter(has).length;el("h2","Курси A1 — 24 дарс");el("div",done+" / 24 анҷом шуд","mut");el("div",null,"bar").innerHTML="<i style='width:"+done/24*100+"%'></i>";
+L.forEach((l,i)=>{const open=i==0||has(i-1)||has(i);const b=el("button",null,"row",()=>{lesson=i;go(0)});b.innerHTML="<span><b>"+(i+1)+". "+l[0]+"</b><br><span class='mut'>"+l[1]+"</span></span><span>"+(has(i)?"✅":open?"▶️":"🔒")+"</span>";b.disabled=!open});return}
+const steps=S[lesson];if(step==0)start();el("button","← Бозгашт","",()=>go(-1));el("div",null,"bar").innerHTML="<i style='width:"+(step+1)/steps.length*100+"%'></i>";steps[step]()}
+if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
+draw();
+</script></body></html>
