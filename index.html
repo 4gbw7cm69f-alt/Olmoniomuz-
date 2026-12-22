@@ -36,7 +36,17 @@ const L=rows("Begrüßung und Vorstellung|Салом ва шиносоӣ;Zahlen 
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const app=document.getElementById("app");let step=-1,qi=0,score=0;
 const mix=a=>[...a].sort(()=>Math.random()-.5);
-function say(x){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x.replace(/^[AB]: /,""));u.lang="de-DE";u.rate=.85;speechSynthesis.speak(u)}
+const synth=window.speechSynthesis;let voices=[],utter;
+function loadVoices(){voices=synth?synth.getVoices():[]}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
+function warn(m){let w=document.getElementById("warn");if(!w){w=document.createElement("div");w.id="warn";w.className="card";w.style.cssText="position:fixed;left:14px;right:14px;bottom:14px;border:1px solid #d64545";document.body.appendChild(w)}w.textContent=m;clearTimeout(w.t);w.t=setTimeout(()=>w.remove(),6000)}
+function say(x){const no="Овоз кор накард. Тугмаи беовозро хомӯш кунед ё сайтро дар Safari / Chrome кушоед.";
+if(!synth||!window.SpeechSynthesisUtterance)return warn(no);
+if(synth.speaking||synth.pending)synth.cancel();synth.resume();if(!voices.length)loadVoices();
+utter=new SpeechSynthesisUtterance(x.replace(/^[AB]: /,""));utter.lang="de-DE";utter.rate=.85;
+const v=voices.find(v=>/^de[-_]/i.test(v.lang));if(v)utter.voice=v;
+let ok=false;utter.onstart=()=>ok=true;utter.onerror=e=>{if(e.error!="canceled"&&e.error!="interrupted")warn(no)};
+synth.speak(utter);setTimeout(()=>{if(!ok&&!synth.speaking)warn(no)},1500)}
 function el(tag,txt,cls,fn){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(fn)e.onclick=fn;app.appendChild(e);return e}
 function go(n){step=n;draw();scrollTo(0,0)}
 const next=()=>el("button","Давом →","main",()=>go(step+1));
