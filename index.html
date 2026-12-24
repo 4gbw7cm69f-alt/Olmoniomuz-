@@ -415,14 +415,49 @@ S.forEach(st=>st.splice(st.length-1,0,redo));
 const start=()=>{wrong=[];qi=0;score=0;cur=makeQuiz()};
 function draw(){app.innerHTML="";const has=i=>!!store.get("a1_l"+(i+1));
 if(step<0){const done=L.map((l,i)=>i).filter(has).length;el("h2","Курси A1 — 24 дарс");el("div",done+" / 24 анҷом шуд","mut");el("div",null,"bar").innerHTML="<i style='width:"+done/24*100+"%'></i>";
+if(isOwner)el("button","⚙️ Панели админ","main",()=>admin()).style.margin="0 0 12px";
 L.forEach((l,i)=>{const open=i==0||has(i-1)||has(i);const b=el("button",null,"row",()=>{lesson=i;go(0)});b.innerHTML="<span class='ic' style='background:"+COL[i%7]+"33'>"+[...new Intl.Segmenter().segment(SC[i])][0].segment+"</span><span><b>"+(i+1)+". "+l[0]+"</b><br><span class='mut'>"+l[1]+"</span></span><span>"+(has(i)?"✅":open?"▶️":"🔒")+"</span>";b.disabled=!open});return}
 const steps=S[lesson];if(step==0)start();el("button","← Бозгашт","",()=>go(-1));el("div",null,"bar").innerHTML="<i style='width:"+(step+1)/steps.length*100+"%'></i>";banner();steps[step]()}
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
+/* ===== Панели админ (танҳо соҳиби бот) ===== */
+let isOwner=false;
+const API="https://api.github.com/repos/4gbw7cm69f-alt/Olmoniomuz-/contents/allow.txt";
+const tok={get(){try{return localStorage.getItem("a1_tok")||""}catch(e){return ""}},set(v){try{v?localStorage.setItem("a1_tok",v):localStorage.removeItem("a1_tok")}catch(e){}}};
+const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+async function gh(method,body){const h={Accept:"application/vnd.github+json"};if(tok.get())h.Authorization="Bearer "+tok.get();
+const r=await fetch(API+(method=="GET"?"?t="+Date.now():""),{method,headers:h,cache:"no-store",body:body&&JSON.stringify(body)});
+if(r.status==404&&method=="GET")return null;
+if(!r.ok)throw new Error(r.status==401?"Калид нодуруст ё мӯҳлаташ гузаштааст.":r.status==403||r.status==404?"Калид ҳуқуқи навиштан надорад (Contents: Read and write лозим).":"Хато "+r.status+". Боз кӯшиш кунед.");
+return r.json()}
+async function readList(){const f=await gh("GET");return{sha:f&&f.sha,lines:f?unb64(f.content).split("\n").filter(l=>l.trim()):[]}}
+/* ҳар тағйир аввал файли навро мехонад, то чизе гум нашавад */
+async function change(fn){const f=await readList();const body={message:"allow.txt: аз панели админ",content:b64(fn(f.lines).join("\n")+"\n")};if(f.sha)body.sha=f.sha;await gh("PUT",body)}
+function admin(msg){app.innerHTML="";el("button","← Бозгашт","",()=>draw());el("h2","⚙️ Панели админ");
+if(msg)el("div",msg,"card");
+if(!tok.get()){el("div","Як бор калиди GitHub-ро гузоред. Он танҳо дар ҳамин телефон нигоҳ дошта мешавад. Онро ба касе нафиристед.","card");
+const i=el("input");i.type="password";i.placeholder="github_pat_…";i.autocomplete="off";
+el("button","Нигоҳ доштан","main",async()=>{const v=i.value.trim();if(!v)return;tok.set(v);try{await readList();admin("✅ Калид нигоҳ дошта шуд.")}catch(e){tok.set("");admin("❌ "+e.message)}});return}
+const id=el("input");id.inputMode="numeric";id.placeholder="ID-и хонанда";
+const nm=el("input");nm.placeholder="Ном";
+const add=el("button","➕ Иҷозат додан","main",async()=>{const v=id.value.trim(),n=nm.value.trim().replace(/\s+/g," ");
+if(!/^\d{5,15}$/.test(v))return alert("ID бояд танҳо рақам бошад.");add.disabled=true;
+try{await change(ls=>ls.filter(l=>l.trim().split(/\s/)[0]!=v).concat((v+" "+n).trim()));admin("✅ Илова шуд. Хонанда баъди 1–3 дақиқа медарояд.")}catch(e){add.disabled=false;alert(e.message)}});
+const h=el("h2","Хонандагон");const box=el("div");box.textContent="Боркунӣ…";
+readList().then(f=>{const st=f.lines.filter(l=>/^\d/.test(l.trim()));h.textContent="Хонандагон: "+st.length;box.textContent="";
+st.forEach(l=>{const[v,...n]=l.trim().split(/\s+/);const row=document.createElement("div");row.className="card row";
+const t=document.createElement("span");t.textContent=(n.join(" ")||"Беном")+" · "+v;const x=document.createElement("button");x.textContent="Хориҷ";let sure=false;
+x.onclick=async()=>{if(!sure){sure=true;x.textContent="Боварӣ доред?";x.style.color="#c22";return}x.disabled=true;
+try{await change(ls=>ls.filter(q=>q.trim().split(/\s/)[0]!=v));admin("✅ Хориҷ шуд. Дар 1–3 дақиқа эътибор пайдо мекунад.")}catch(e){x.disabled=false;alert(e.message)}};
+row.append(t,x);box.appendChild(row)})}).catch(e=>box.textContent=e.message);
+el("button","Калидро аз ин телефон нест кардан","",()=>{tok.set("");admin("Калид нест шуд.")})}
 /* дастрасӣ: танҳо ID-ҳои файли allow.txt */
+const OWNER=["7215886835"]; /* соҳиби бот: ҳамеша медарояд */
 (async()=>{const id=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user&&Telegram.WebApp.initDataUnsafe.user.id;
 let failed=false,ids=[];
 try{const r=await fetch("allow.txt?t="+Date.now(),{cache:"no-store"});if(r.ok)ids=(await r.text()).split("\n").map(l=>l.trim().split(/\s/)[0]);else failed=r.status!=404}catch(e){failed=true}
-if(id&&ids.includes(String(id)))return draw();
+isOwner=OWNER.includes(String(id));
+if(id&&(OWNER.includes(String(id))||ids.includes(String(id))))return draw();
 app.innerHTML="";el("div","🔒","pop");el("h2","Дастрасӣ пӯшида аст");
 if(!id)el("div","Ботро дар Telegram кушоед: @OlmoniomuzBot → тугмаи «Омӯзиш».","card");
 else if(failed)el("div","Пайвастшавӣ нашуд. Саҳифаро аз нав кушоед.","card");
