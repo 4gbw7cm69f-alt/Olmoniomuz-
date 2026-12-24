@@ -72,7 +72,7 @@ function exercise(title,items){el("h2",title);const f=items.map(x=>{el("div",x[0
 let tries=0,n;const info=el("p","Ҳамаи ҷавобҳоро нависед ва «Санҷидан»-ро пахш кунед.","mut");
 el("button","Санҷидан","opt check",()=>{tries++;let good=0;f.forEach(([i,a,m])=>{const ok=a.split("/").some(v=>norm(v)==norm(i.value));if(ok)good++;i.className=ok?"ok":"no";m.textContent=ok?"✅ Офарин!":tries>1?"💡 Ҷавоб: "+a.replace(/\//g," ё "):"❌ Боз кӯшиш кунед"});const need=Math.ceil(f.length*.8);n.disabled=good<need;info.textContent=good>=need?"🎉 "+good+" / "+f.length+" дуруст. Давом диҳед.":"⭐ "+good+" / "+f.length+" дуруст. Барои гузаштан "+need+" лозим."});
 n=next();n.disabled=true;f.forEach(([i])=>i.oninput=()=>{n.disabled=true})}
-function quiz(){const Q=cur;const q=Q[qi];el("p","Тест "+(qi+1)+" / "+Q.length,"mut");el("h2",q[0]);let done=false,n;const bs=mix(q.slice(1)).map(o=>el("button",o,"opt",function(){if(done)return;done=true;bs.forEach(b=>{if(b.textContent==q[1])b.classList.add("ok")});if(o==q[1])score++;else this.classList.add("no");n.disabled=false}));
+function quiz(){const Q=cur;const q=Q[qi];el("p","Тест "+(qi+1)+" / "+Q.length,"mut");el("h2",q[0]);let done=false,n;const bs=mix(q.slice(1)).map(o=>el("button",o,"opt",function(){if(done)return;done=true;bs.forEach(b=>{if(b.textContent==q[1])b.classList.add("ok")});if(o==q[1])score++;else{this.classList.add("no");wrong.push(q)}n.disabled=false}));
 n=el("button","Давом →","main",()=>{if(++qi<Q.length)draw();else go(step+1)});n.disabled=true}
 function result(){const need=Math.ceil(cur.length*.8),ok=score>=need;if(ok)store.set("a1_l"+(lesson+1),"1");el("div",ok?"🏆":"💪","pop");el("h2",ok?"Дарс гузашт!":"Аз нав кӯшиш кунед");el("div",score+" / "+cur.length+" (барои гузаштан "+need+" лозим)","card");el("button","Такрори дарс","opt",()=>{start();go(0)});if(ok&&lesson<23)el("button","Дарси "+(lesson+2)+" →","opt",()=>{lesson++;go(0)});el("button","Ба рӯйхат","main",()=>go(-1))}
 window.Q1=Q;let lesson=0;
@@ -253,11 +253,178 @@ let cur=[];
 function makeQuiz(){if(lesson==11)return mix(ALL.slice(0,11).flat()).slice(0,20);
 if(lesson==23)return mix(ALL.filter(Boolean).flat()).slice(0,30);
 const x=X[lesson+1];return x?mix(ALL[lesson].concat(vocabQ(rows(x.w)))):ALL[lesson]}
-const start=()=>{qi=0;score=0;cur=makeQuiz()};
+
+/* Дарси 1 — варианти нав */
+const tbl=(h,r)=>{el("div",null,"card").innerHTML="<table><tr>"+h.map(x=>"<td><b>"+x+"</b></td>").join("")+"</tr>"+r.map(a=>"<tr>"+a.split("|").map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("")+"</table>"};
+const note=t=>{el("div",null,"card").innerHTML=t};
+const N1=[
+["Ich ___ Ali. (heißen)","heiße"],["Du ___ aus Tadschikistan. (kommen)","kommst"],["Er ___ Ahmad. (heißen)","heißt"],["Ich ___ Madina. (sein)","bin"],["Sie (ӯ, зан) ___ aus Deutschland. (kommen)","kommt"]];
+const N2=[["(ман) ___ komme aus Tadschikistan.","Ich"],["(ту) Wie heißt ___?","du"],["(ӯ, мард) ___ heißt Ali.","Er"],["(ӯ, зан) ___ ist Madina.","Sie"],["(Шумо) Woher kommen ___?","Sie"]];
+const N3=[["Номи ту чист?","Wie heißt du"],["Ту аз куҷо ҳастӣ?","Woher kommst du"],["Ман аз Тоҷикистон ҳастам.","Ich komme aus Tadschikistan/Ich bin aus Tadschikistan"],["Номи ман Алӣ аст.","Ich heiße Ali/Ich bin Ali/Mein Name ist Ali"]];
+S[0]=[
+()=>{el("h2","1. Калимаҳо");note("Аввал ин калимаҳоро омӯзед. Машқу тест танҳо аз чизҳои ҳамин дарс аст.");list(rows("Hallo!|Салом!;Guten Morgen!|Субҳ ба хайр!;Guten Tag!|Рӯз ба хайр!;Guten Abend!|Шом ба хайр!;Tschüss!|Хайр! (бо дӯст);Auf Wiedersehen!|То боздид! (расмӣ);Danke!|Раҳмат!;Tadschikistan|Тоҷикистон;Deutschland|Олмон"));next()},
+()=>{el("h2","2. Ҷонишинҳои шахсӣ");note("Ҷонишин калимаест, ки ба ҷои ном меояд. Ба ҷои «Алӣ» мегӯем «ӯ».");tbl(["Олмонӣ","Тоҷикӣ","Кай?"],["ich|ман|дар бораи худ","du|ту|дӯст, кӯдак, хешованд","er|ӯ|мард","sie|ӯ|зан","wir|мо|ман ва дигарон","ihr|шумо (чанд дӯст)|чанд нафари шинос","sie|онҳо|дар бораи дигарон","Sie|Шумо|эҳтиром, шахси бегона"]);note("<b>Sie</b> (Шумо) ҳамеша бо ҳарфи калон навишта мешавад.");next()},
+()=>{el("h2","3. Феъл чӣ хел тағйир меёбад?");note("Феъл аз <b>реша + охир</b> иборат аст.<br><b>komm</b>en → реша <b>komm</b><br>Ба реша охири мувофиқи ҷонишинро илова мекунем.");tbl(["Ҷонишин","Охир","kommen (омадан)","heißen (ном доштан)"],["ich|-e|komme|heiße","du|-st|kommst|heißt","er / sie|-t|kommt|heißt","wir|-en|kommen|heißen","ihr|-t|kommt|heißt","sie / Sie|-en|kommen|heißen"]);note("⚠️ du heißt: реша бо ß тамом мешавад, барои ҳамин танҳо <b>-t</b> илова мешавад.");next()},
+()=>{el("h2","4. Феъли sein (будан)");note("Ин феъл махсус аст. Онро аз ёд кунед.");tbl(["Олмонӣ","Тоҷикӣ"],["ich bin|ман ҳастам","du bist|ту ҳастӣ","er / sie ist|ӯ аст","wir sind|мо ҳастем","ihr seid|шумо ҳастед","sie / Sie sind|онҳо ҳастанд / Шумо ҳастед"]);next()},
+()=>{el("h2","5. Савол додан");note("Калимаи саволӣ дар ҷои 1, феъл дар ҷои 2:<br><b>Wie</b> heißt du? — Номи ту чист?<br><b>Woher</b> kommst du? — Ту аз куҷо ҳастӣ?<br><b>Wer</b> ist das? — Ин кист?");note("Ҷавоб:<br>Ich heiße … — Номи ман … аст.<br>Ich komme aus … — Ман аз … ҳастам.<br>Das ist … — Ин … аст.");next()},
+()=>{el("h2","6. Муколама");list(rows("A: Hallo! Wie heißt du?|Салом! Номи ту чист?;B: Hallo! Ich heiße Ali.|Салом! Номи ман Алӣ аст.;A: Woher kommst du, Ali?|Алӣ, ту аз куҷо ҳастӣ?;B: Ich komme aus Tadschikistan.|Ман аз Тоҷикистон ҳастам.;A: Wer ist das?|Ин кист?;B: Das ist Madina. Sie ist aus Deutschland.|Ин Мадина аст. Ӯ аз Олмон аст.;A: Tschüss!|Хайр!"));next()},
+()=>exercise("Машқи 1: Феълро дуруст нависед",N1),
+()=>exercise("Машқи 2: Ҷонишинро нависед",N2),
+()=>exercise("Машқи 3: Ба олмонӣ тарҷума кунед",N3),
+quiz,result];
+ALL[0]=("___ heiße Ali.|Ich|Du|Er~Wie heißt ___?|du|ich|er~Du ___ aus Tadschikistan.|kommst|komme|kommt~Er ___ aus Deutschland.|kommt|kommst|komme~Ich ___ Madina.|bin|bist|ist~Du ___ Ali.|bist|bin|ist~___ kommst du? — Aus Tadschikistan.|Woher|Wie|Wer~___ ist das? — Das ist Madina.|Wer|Woher|Wie~Ба шахси бегона бо эҳтиром мегӯем:|Sie|du|ihr~Guten Abend! — маъно?|Шом ба хайр!|Субҳ ба хайр!|Рӯз ба хайр!").split("~").map(x=>x.split("|"));
+/* Грамматика: сатри "=" ҷадвал аст; калимаҳои иловагӣ пеш аз машқ омӯхта мешаванд */
+const GR={};const gr=(n,extra,...g)=>GR[n]={extra,g};
+gr(2,"Berlin|Берлин;Dresden|Дрезден;Chudschand|Хуҷанд;wohnen|зиндагӣ кардан;die Telefonnummer|рақами телефон;ja|ҳа;nein|не;aus|аз;in|дар;das ist|ин ... аст;ist|аст;deine|...-и ту",
+"<b>Саволи W</b> бо калимаи саволӣ сар мешавад ва ҷавоби пурра талаб мекунад. Феъл дар ҷои 2 меистад.",
+"=Калима|Маъно|Мисол;Wer?|Кӣ?|Wer ist das?;Was?|Чӣ?|Was ist das?;Wie?|Чӣ хел?|Wie heißt du?;Wo?|Дар куҷо?|Wo wohnst du?;Woher?|Аз куҷо?|Woher kommst du?",
+"<b>Саволи ҳа / не</b>: феъл дар ҷои 1.<br>Du wohnst in Berlin. → <b>Wohnst</b> du in Berlin? — Ja. / Nein.",
+"=Ҷонишин|wohnen (зиндагӣ кардан);ich|wohne;du|wohnst;er / sie|wohnt;wir|wohnen;ihr|wohnt;sie / Sie|wohnen",
+"<b>Alt</b> (синну сол): Wie alt bist du? — Ich bin 20.<br>Рақами 21: <b>ein</b>+und+<b>zwanzig</b>, яъне «як-у-бист».",
+"Пеши бештари кишварҳо артикл нест: aus Deutschland. Истисно: aus <b>der</b> Schweiz, aus <b>der</b> Türkei.");
+gr(3,"haben|доштан;Wie alt|чандсола;Ali|Алӣ;ein|як;eine|як (зан.);einen|як (мард., баъди haben);zwei|ду",
+"Ҳар исми олмонӣ <b>артикл</b> дорад. Онро бо калима якҷоя аз ёд кунед.",
+"=Артикл|Ҷинс|Мисол;der|мардона|der Vater;die|занона|die Mutter;das|миёна|das Kind;die|ҷамъ|die Eltern",
+"<b>mein</b> = ...-и ман, <b>dein</b> = ...-и ту. Пеши калимаи <b>die</b> охири <b>-e</b> илова мешавад.",
+"=|ман|ту;der / das|mein Vater, mein Kind|dein Vater, dein Kind;die / ҷамъ|meine Mutter|deine Eltern",
+"=Ҷонишин|haben (доштан);ich|habe;du|hast;er / sie|hat;wir|haben;ihr|habt;sie / Sie|haben",
+"Баъди haben: der → <b>einen</b> Bruder, die → <b>eine</b> Schwester, das → <b>ein</b> Kind.");
+gr(4,"von Beruf|аз рӯи касб;die Schule|мактаб;als|ҳамчун;viel|бисёр;der Name|ном;das Alter|синну сол;die Stadt|шаҳр",
+"<b>Касби мард ва зан</b>: ба касби мард <b>-in</b> илова мекунем.<br>Lehrer → Lehrer<b>in</b>, Arzt → <b>Ä</b>rzt<b>in</b>.",
+"Касбро <b>бе артикл</b> мегӯем: Ich bin Lehrer. (на «ein Lehrer»)",
+"=Ҷонишин|arbeiten (кор кардан);ich|arbeite;du|arbeitest;er / sie|arbeitet;wir|arbeiten;ihr|arbeitet;sie / Sie|arbeiten",
+"Реша бо <b>t</b> тамом мешавад (arbeit-), барои ҳамин пеш аз -st ва -t ҳарфи <b>e</b> меояд.",
+"<b>Инкор</b>: Ich bin <b>nicht</b> Arzt. — Ман духтур нестам.");
+gr(5,"gern|бо хушӣ;gut|хуб;welche|кадом;der Fußball|футбол;das Tennis|теннис;das Buch|китоб;ein|як",
+"Баъзе феълҳо дар <b>du</b> ва <b>er/sie</b> садонокро иваз мекунанд.",
+"=Ҷонишин|sprechen|lesen;ich|spreche|lese;du|sprichst|liest;er / sie|spricht|liest;wir|sprechen|lesen;ihr|sprecht|lest;sie / Sie|sprechen|lesen",
+"<b>gern</b> нишон медиҳад, ки кореро дӯст медоред. Он баъди феъл меояд: Ich schwimme <b>gern</b>.");
+gr(6,"um|соати ...;früh|барвақт;spät|дер;sechs|шаш;sieben|ҳафт;acht|ҳашт;wann|кай;am Abend|шомгоҳ;die Mama|оча;dich|туро;viel|бисёр;was machst du|чӣ кор мекунӣ",
+"<b>Феъли ҷудошаванда</b>: пешванд аз феъл ҷудо шуда, ба <b>охири ҷумла</b> меравад.",
+"=Феъл|Мисол;auf·stehen|Ich stehe um 7 Uhr auf.;ein·kaufen|Er kauft heute ein.;fern·sehen|Wir sehen am Abend fern.;an·rufen|Ich rufe dich an.",
+"=Ҷонишин|fernsehen|schlafen;ich|sehe fern|schlafe;du|siehst fern|schläfst;er / sie|sieht fern|schläft;wir|sehen fern|schlafen",
+"Вақт: <b>um</b> 6 Uhr — соати 6.");
+gr(7,"wie spät ist es|соат чанд аст;die Zeit|вақт;am|дар рӯзи;um|соати;von|аз;bis|то;der Film|филм;beginnt|сар мешавад;kommen|омадан;schlafen|хобидан;zwei|ду;drei|се;vier|чор;fünf|панҷ;acht|ҳашт;neun|нӯҳ;zehn|даҳ;siebzehn|ҳабдаҳ",
+"=Пешоянд|Кай?|Мисол;um|соати аниқ|um 10 Uhr;am|рӯз|am Montag;von ... bis|аз ... то|von 9 bis 17 Uhr",
+"<b>halb drei</b> = 2:30 (нимаи роҳ ба сӯи 3).",
+"<b>Тартиби ҷумла</b>: феъл ҳамеша дар ҷои 2.<br>Ich <b>komme</b> morgen. / Morgen <b>komme</b> ich.");
+gr(8,"bitte|лутфан;sehr|бисёр;kein|ягон ... не;keine|ягон ... не (зан.);der Fisch|моҳӣ",
+"<b>möchten</b> — хоҳиши боадаб. <b>mögen</b> — дӯст доштан.",
+"=Ҷонишин|möchten|mögen;ich|möchte|mag;du|möchtest|magst;er / sie|möchte|mag;wir|möchten|mögen;ihr|möchtet|mögt;sie / Sie|möchten|mögen",
+"<b>Инкор бо исм — kein</b>: Ich mag <b>keine</b> Milch. (die Milch)");
+gr(9,"nehmen|гирифтан;bitte|лутфан;das macht|ҳамагӣ мешавад;der Euro|евро;zehn|даҳ;die Pizza|питса;möchten|хоҳиш доштан",
+"<b>Akkusativ</b> (пуркунандаи бевосита: «киро? чиро?»). Танҳо артикли <b>мардона</b> тағйир меёбад.",
+"=Ҷинс|Nominativ|Akkusativ;мардона|der / ein|den / einen;занона|die / eine|die / eine;миёна|das / ein|das / ein",
+"Ich nehme <b>den</b> Salat. Ich möchte <b>einen</b> Kaffee.",
+"=Ҷонишин|nehmen;ich|nehme;du|nimmst;er / sie|nimmt;wir|nehmen;ihr|nehmt;sie / Sie|nehmen");
+gr(10,"die Tomate|помидор;zwei|ду;drei|се;der Euro|евро;sonst noch etwas|боз чизе;wie viel|чӣ қадар;sehr|бисёр;nehmen|гирифтан",
+"Як чиз: <b>Was kostet</b> das Brot?<br>Чанд чиз: <b>Was kosten</b> die Äpfel?",
+"=Танҳо|Ҷамъ;der Apfel|die Äpfel;die Tomate|die Tomaten;die Flasche|die Flaschen",
+"Миқдор: ein Kilo Reis, zwei <b>Flaschen</b> Milch. Kilo тағйир намеёбад.");
+gr(11,"der Balkon|балкон;aber|вале;schön|зебо;es gibt|ҳаст;dort|он ҷо;wie|чӣ хел",
+"<b>es gibt</b> (ҳаст) баъди худ <b>Akkusativ</b> мехоҳад.",
+"=Ҷинс|Ҳаст|Нест;der|einen Schrank|keinen Schrank;die|eine Küche|keine Küche;das|ein Bett|kein Bett",
+"Ҷонишин барои чизҳо: der Tisch → <b>er</b>, die Lampe → <b>sie</b>, das Bett → <b>es</b>.");
+gr(13,"die Schule|мактаб;der Park|боғ;das Café|қаҳвахона;weit|дур;dann|баъд;Entschuldigung|бубахшед;gehen|рафтан",
+"Саволи <b>Wo?</b> (дар куҷо) баъди neben, in — <b>Dativ</b> мехоҳад.",
+"=Nominativ|Dativ|Мисол;der|dem|neben dem Bahnhof;das|dem|neben dem Café;die|der|neben der Post",
+"in + dem = <b>im</b>: im Park.",
+"Роҳ нишон додан: <b>Gehen Sie</b> geradeaus / links / rechts.");
+gr(14,"zur Arbeit|ба кор;nach|ба (шаҳр);mit|бо;zu Fuß|пиёда;dann|баъд;die U-Bahn|метро;das Taxi|такси;müssen|бояд",
+"<b>mit</b> (бо) ҳамеша <b>Dativ</b> мехоҳад.",
+"=Нақлиёт|Бо он;der Bus|mit dem Bus;das Auto|mit dem Auto;die U-Bahn|mit der U-Bahn",
+"=Ҷонишин|fahren|nehmen;ich|fahre|nehme;du|fährst|nimmst;er / sie|fährt|nimmt;wir|fahren|nehmen");
+gr(15,"gespielt|бозӣ кард;besucht|хабар гирифт;die Oma|биби;der Plov|палав;der Fußball|футбол;viel|бисёр",
+"<b>Perfekt</b> — замони гузашта дар гуфтугӯ:<br><b>haben</b> (ҷои 2) + ... + <b>Partizip II</b> (охир).<br>Ich <b>habe</b> Musik <b>gehört</b>.",
+"=Феъл|Partizip II;machen|gemacht;spielen|gespielt;kochen|gekocht;hören|gehört;tanzen|getanzt;besuchen|besucht (бе ge-)",
+"=Ҷонишин|haben;ich|habe;du|hast;er / sie|hat;wir|haben;ihr|habt;sie / Sie|haben");
+gr(16,"nach Hause|ба хона;zu Hause|дар хона;die Berge|кӯҳҳо;war|буд;sehr|бисёр",
+"Феълҳои <b>ҳаракат</b> (аз ҷо ба ҷо) ва <b>bleiben</b> дар Perfekt бо <b>sein</b> меоянд.",
+"=Феъл|Perfekt;fahren|ich bin gefahren;gehen|ich bin gegangen;fliegen|ich bin geflogen;kommen|ich bin gekommen;wandern|ich bin gewandert;bleiben|ich bin geblieben",
+"=Ҷонишин|sein;ich|bin;du|bist;er / sie|ist;wir|sind;ihr|seid;sie / Sie|sind",
+"Гузаштаи sein: <b>ich war</b> — ман будам. Wie war es? — Чӣ хел буд?");
+gr(17,"der Mund|даҳон;aufmachen|кушодан;der Doktor|духтур;Was fehlt Ihnen|чӣ шикоят доред;ruhig|ором;weh tun|дард кардан",
+"<b>Imperativ</b> — амр ё хоҳиш.",
+"=Ба кӣ?|Чӣ хел месозем|trinken|kommen;Sie|феъл + Sie|Trinken Sie!|Kommen Sie!;du|бе du ва бе -st|Trink!|Komm!;ihr|бе ihr|Trinkt!|Kommt!",
+"Бемориҳо: Kopf + Schmerzen = <b>Kopfschmerzen</b>.");
+gr(18,"neu|нав;schwarz|сиёҳ;der Mantel|палто;der Tag|рӯз;es regnet|борон меборад;es schneit|барф меборад;anziehen|пӯшидан;die Idee|фикр",
+"Сифат баъди <b>sein</b> тағйир намеёбад: Die Jacke ist <b>neu</b>.",
+"Пеш аз исм баъди <b>ein / eine</b> охир мегирад:",
+"=Ҷинс|Мисол;der|ein neu<b>er</b> Mantel;die|eine neu<b>e</b> Jacke;das|ein neu<b>es</b> Hemd");
+gr(19,"mir|ба ман;dir|ба ту;kein Problem|мушкил нест;das Zimmer|ҳуҷра;kochen|хӯрок пухтан;lernen|омӯхтан;schwimmen|шино кардан",
+"<b>Modalverb</b> (ҷои 2) + феъли асосӣ дар шакли луғавӣ дар <b>охир</b>.<br>Ich <b>muss</b> heute <b>putzen</b>.",
+"=Ҷонишин|müssen (бояд)|können (тавонистан);ich|muss|kann;du|musst|kannst;er / sie|muss|kann;wir|müssen|können;ihr|müsst|könnt;sie / Sie|müssen|können");
+gr(20,"wollen|хостан;dürfen|иҷозат доштан;sollen|бояд (супориш);werden|шудан;rauchen|сигор кашидан;mehr|бештар;aufschreiben|навишта гирифтан;die Wörter|калимаҳо;natürlich|албатта;bitte|лутфан;nicht|не",
+"=Ҷонишин|wollen|dürfen|sollen;ich|will|darf|soll;du|willst|darfst|sollst;er / sie|will|darf|soll;wir|wollen|dürfen|sollen;ihr|wollt|dürft|sollt;sie / Sie|wollen|dürfen|sollen",
+"Феъли асосӣ боз ба <b>охир</b> меравад: Darf ich <b>fragen</b>?");
+gr(21,"mich|маро;die Nummer|рақам;das Foto|акс;die Stadt|шаҳр;das Buch|китоб;Wie geht es Ihnen|Шумо чӣ хелед;bis dann|то дидан",
+"<b>Dativ</b> ҷавоб медиҳад: «ба кӣ?»",
+"=Кӣ?|Киро? (Akk.)|Ба кӣ? (Dat.);ich|mich|mir;du|dich|dir;er|ihn|ihm;sie (зан)|sie|ihr;Sie|Sie|Ihnen",
+"helfen, danken, antworten ҳамеша Dativ мехоҳанд: Ich helfe <b>dir</b>.");
+gr(22,"gern|бо хушӣ;natürlich|албатта;der Kuchen|торт;tanzen|рақсидан;sitzen|нишастан;Samstag|шанбе;Alles Gute|ҳама хубиҳо;dich|туро",
+"<b>Феълҳои ҷудошаванда</b> (такрор): Ich <b>lade</b> dich <b>ein</b>. Bring Kuchen <b>mit</b>!",
+"Бо modalverb онҳо ҷудо намешаванд: Darf ich ihn <b>mitbringen</b>?",
+"=Ҷонишин|wollen|dürfen;ich|will|darf;du|willst|darfst;er / sie|will|darf;wir|wollen|dürfen;ihr|wollt|dürft");
+gr(23,"werden|шудан;heiraten|оиладор шудан;das Auto|мошин;möchten|хоҳиш доштан;wollen|хостан",
+"Барои оянда одатан <b>замони ҳозира + калимаи вақт</b> кифоя аст: <b>Morgen</b> fahre ich.",
+"Агар ҷумла бо вақт сар шавад, феъл боз дар ҷои 2 аст, подлежащее баъди он: Bald <b>studiert er</b>.",
+"Хоҳиш: Ich <b>möchte</b> in Deutschland <b>studieren</b>.");
+for(let n=2;n<=23;n++){const G=GR[n];if(!G)continue;
+const extra=()=>{el("h2","Калимаҳои иловагии дарс");list(rows(G.extra));next()};
+const gram=()=>{el("h2","Грамматика");G.g.forEach(t=>{if(t[0]=="="){const r=t.slice(1).split(";");tbl(r[0].split("|"),r.slice(1))}else note(t)});next()};
+const st=S[n-1];
+if(n==2)S[1]=[st[0],st[1],extra,gram,st[2],...st.slice(4)];
+else if(n==3)S[2]=[st[0],extra,gram,st[1],...st.slice(4)];
+else S[n-1]=[st[0],extra,gram,st[1],...st.slice(3)];}
+
+/* Расмҳои дарси 1: агар акси худӣ (масалан hallo.jpg) бошад, он нишон дода мешавад */
+function person(x,c,wave){return `<g transform="translate(${x},0)"><rect x="-20" y="80" width="40" height="55" rx="16" fill="${c}"/><circle cy="60" r="19" fill="#f2c29b"/><path d="M-19 58a19 19 0 0 1 38 0q-19-12-38 0" fill="#4a2f23"/><circle cx="-7" cy="62" r="2.5"/><circle cx="7" cy="62" r="2.5"/><path d="M-7 69q7 6 14 0" fill="none" stroke="#000" stroke-width="2"/>${wave?`<path d="M18 92L38 58" stroke="${c}" stroke-width="10" stroke-linecap="round"/><circle cx="40" cy="54" r="8" fill="#f2c29b"/>`:""}</g>`}
+function scene(sky,extra){return `<svg viewBox="0 0 320 160" style="width:100%;display:block"><rect width="320" height="160" fill="${sky}"/>${extra}<rect y="128" width="320" height="32" fill="#6cbb6c"/>${person(105,"#2456d6",true)}${person(215,"#e0607e",false)}</svg>`}
+const PIC=[["hallo","Hallo!",scene("#cdeeff","")],
+["morgen","Guten Morgen!",scene("#ffe2b8",'<circle cx="270" cy="126" r="32" fill="#ffb020"/>')],
+["tag","Guten Tag!",scene("#9fd8ff",'<circle cx="270" cy="34" r="22" fill="#ffd93b"/>')],
+["abend","Guten Abend!",scene("#6d5a9e",'<circle cx="265" cy="34" r="17" fill="#fff3c4"/><circle cx="274" cy="28" r="15" fill="#6d5a9e"/><circle cx="45" cy="30" r="2" fill="#fff"/><circle cx="160" cy="20" r="2" fill="#fff"/>')]];
+function pictures(){el("h2","Расмро бинед ва пахш кунед");PIC.forEach(([f,t,svg])=>{const d=el("div",null,"card",()=>say(t));d.innerHTML=svg+"<b>"+t+"</b> 🔈";const im=new Image();im.alt=t;im.style.cssText="width:100%;display:block;border-radius:10px";im.onload=()=>d.querySelector("svg").replaceWith(im);im.src=f+".jpg"});next()}
+S[0].splice(1,0,pictures);
+
+/* Машқҳои нав + такрори хатоҳо */
+let wrong=[];
+function lock(){const n=next();n.disabled=true;return n}
+function pick(title,question,opts,sound){return()=>{el("h2",title);if(question)el("div",question,"card");if(sound){el("button","🔈 Шунидан","main",()=>say(sound));el("p","")}
+const msg=el("p","","mut");let n;const bs=mix(opts).map(o=>el("button",o,"opt",function(){if(o==opts[0]){bs.forEach(b=>b.classList.remove("no"));this.classList.add("ok");msg.textContent="✅ Офарин!";n.disabled=false}else{this.classList.add("no");msg.textContent="❌ Боз кӯшиш кунед"}}));n=lock();el("div",null).appendChild(msg)}}
+function match(pairsList){return()=>{el("h2","🧩 Ҷуфт кунед");el("p","Аввал калимаи олмониро пахш кунед, баъд тарҷумаашро.","mut");const box=el("div",null);box.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";let sel=null,done=0,n;
+const mk=(t,key,left)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{if(left){if(sel)sel.b.style.borderColor="";sel={b,key};b.style.borderColor="#2456d6";say(t)}else if(sel){if(sel.key==key){[sel.b,b].forEach(x=>{x.disabled=true;x.classList.add("ok");x.classList.remove("no")});sel=null;if(++done==pairsList.length)n.disabled=false}else{b.classList.add("no");setTimeout(()=>b.classList.remove("no"),600)}}};return b};
+const L1=mix(pairsList.map((p,i)=>mk(p[0],i,true))),R=mix(pairsList.map((p,i)=>mk(p[1],i,false)));L1.forEach((b,i)=>box.append(b,R[i]));n=lock()}}
+function build(tg,sentence){return()=>{el("h2","🧱 Ҷумла созед");el("div",tg,"card");const out=el("div",null,"card chips"),pool=el("div",null,"chips");let picked=[],n;const msg=el("p","","mut"),ws=sentence.split(" ");
+const fill=()=>{picked=[];out.innerHTML="";pool.innerHTML="";mix(ws).forEach(w=>{const b=document.createElement("button");b.textContent=w;b.onclick=()=>{picked.push(w);out.append(w+" ");b.disabled=true;if(picked.length==ws.length){const ok=picked.join(" ")==sentence;msg.textContent=ok?"✅ Офарин!":"❌ «Аз нав»-ро пахш кунед";n.disabled=!ok;if(ok)say(sentence)}};pool.appendChild(b)})};fill();
+el("button","Аз нав","opt",()=>{fill();msg.textContent="";n.disabled=true});n=lock()}}
+function redo(){if(!wrong.length){el("h2","🌟 Хато надоред!");next();return}
+const q=wrong[0];el("h2","🔁 Такрори хатоҳо");el("p","Боқӣ: "+wrong.length,"mut");el("div",q[0],"card");let n;const msg=el("p","");const bs=mix(q.slice(1)).map(o=>el("button",o,"opt",function(){if(o==q[1]){this.classList.add("ok");bs.forEach(b=>b.disabled=true);n.disabled=false;msg.textContent="✅ Дуруст!"}else{this.classList.add("no");msg.textContent="❌ Боз кӯшиш кунед"}}));
+n=el("button","Давом →","main",()=>{wrong.shift();if(wrong.length)draw();else go(step+1)});n.disabled=true}
+(()=>{const a=S[0];/* a: калима, расм, ҷонишин, феъл, sein, савол, муколама, машқҳо... */
+S[0]=[a[0],a[1],
+match([["Hallo!","Салом!"],["Guten Morgen!","Субҳ ба хайр!"],["Guten Abend!","Шом ба хайр!"],["Danke!","Раҳмат!"],["Tschüss!","Хайр!"]]),
+pick("👂 Гӯш кунед ва интихоб кунед","",["Guten Tag!","Guten Morgen!","Guten Abend!","Tschüss!"],"Guten Tag!"),
+a[2],pick("✏️ Санҷед","Шумо дар бораи худ гап мезанед. Кадом ҷонишин?",["ich","du","er"]),
+a[3],pick("✏️ Санҷед","du ___ (kommen)",["kommst","komme","kommt"]),
+a[4],pick("✏️ Санҷед","ich ___ (sein)",["bin","bist","ist"]),
+a[5],pick("✏️ Санҷед","___ kommst du? — Aus Tadschikistan.",["Woher","Wie","Wer"]),
+a[6],build("Ман аз Тоҷикистон ҳастам.","Ich komme aus Tadschikistan."),build("Номи ту чист?","Wie heißt du?"),
+...a.slice(7)]})();
+S.forEach(st=>st.splice(st.length-1,0,redo));
+const start=()=>{wrong=[];qi=0;score=0;cur=makeQuiz()};
 function draw(){app.innerHTML="";const has=i=>!!store.get("a1_l"+(i+1));
 if(step<0){const done=L.map((l,i)=>i).filter(has).length;el("h2","Курси A1 — 24 дарс");el("div",done+" / 24 анҷом шуд","mut");el("div",null,"bar").innerHTML="<i style='width:"+done/24*100+"%'></i>";
 L.forEach((l,i)=>{const open=i==0||has(i-1)||has(i);const b=el("button",null,"row",()=>{lesson=i;go(0)});b.innerHTML="<span class='ic' style='background:"+COL[i%7]+"33'>"+[...new Intl.Segmenter().segment(SC[i])][0].segment+"</span><span><b>"+(i+1)+". "+l[0]+"</b><br><span class='mut'>"+l[1]+"</span></span><span>"+(has(i)?"✅":open?"▶️":"🔒")+"</span>";b.disabled=!open});return}
 const steps=S[lesson];if(step==0)start();el("button","← Бозгашт","",()=>go(-1));el("div",null,"bar").innerHTML="<i style='width:"+(step+1)/steps.length*100+"%'></i>";banner();steps[step]()}
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
-draw();
+/* дастрасӣ: танҳо ID-ҳои файли allow.txt */
+(async()=>{const id=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user&&Telegram.WebApp.initDataUnsafe.user.id;
+let failed=false,ids=[];
+try{const r=await fetch("allow.txt?t="+Date.now(),{cache:"no-store"});if(r.ok)ids=(await r.text()).split("\n").map(l=>l.trim().split(/\s/)[0]);else failed=r.status!=404}catch(e){failed=true}
+if(id&&ids.includes(String(id)))return draw();
+app.innerHTML="";el("div","🔒","pop");el("h2","Дастрасӣ пӯшида аст");
+if(!id)el("div","Ботро дар Telegram кушоед: @OlmoniomuzBot → тугмаи «Омӯзиш».","card");
+else if(failed)el("div","Пайвастшавӣ нашуд. Саҳифаро аз нав кушоед.","card");
+else{el("div","Барои гирифтани иҷозат ин рақамро ба муаллим фиристед:","card");const c=el("div",String(id),"card");c.style.cssText="font-size:26px;text-align:center;user-select:all;-webkit-user-select:all"}})();
 </script></body></html>
