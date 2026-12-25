@@ -77,8 +77,8 @@ function list(a){list0(a);const r=[...app.querySelectorAll(".row")].slice(-a.len
 function verbs(ids){ids.forEach(i=>{el("h2",V[i][0]);const f=V[i][1].split(" ");el("div",null,"card").innerHTML="<table>"+P.map((p,j)=>"<tr><td>"+p+"</td><td><b>"+f[j]+"</b></td></tr>").join("")+"</table>"})}
 const norm=s=>s.toLowerCase().replace(/ß/g,"ss").replace(/[.?!,]/g,"").replace(/\s+/g," ").trim();
 function exercise(title,items){el("h2",title);const f=items.map(x=>{el("div",x[0]);const i=el("input");i.autocapitalize="off";i.autocomplete="off";i.spellcheck=false;return[i,x[1],el("div","","mut")]});
-let tries=0,n;const info=el("p","Ҳамаи ҷавобҳоро нависед ва «Санҷидан»-ро пахш кунед.","mut");
-el("button","Санҷидан","opt check",()=>{tries++;let good=0;f.forEach(([i,a,m])=>{const ok=a.split("/").some(v=>norm(v)==norm(i.value));if(ok)good++;i.className=ok?"ok":"no";m.textContent=ok?"✅ Офарин!":tries>1?"💡 Ҷавоб: "+a.replace(/\//g," ё "):"❌ Боз кӯшиш кунед"});const need=Math.ceil(f.length*.8);n.disabled=good<need;info.textContent=good>=need?"🎉 "+good+" / "+f.length+" дуруст. Давом диҳед.":"⭐ "+good+" / "+f.length+" дуруст. Барои гузаштан "+need+" лозим."});
+let tries=0,n,last="";const info=el("p","Ҳамаи ҷавобҳоро нависед ва «Санҷидан»-ро пахш кунед.","mut");
+el("button","Санҷидан","opt check",()=>{tries++;let good=0;f.forEach(([i,a,m])=>{const ok=a.split("/").some(v=>norm(v)==norm(i.value));if(ok)good++;i.className=ok?"ok":"no";m.textContent=ok?"✅ Офарин!":tries>1?"💡 Ҷавоб: "+a.replace(/\//g," ё "):"❌ Боз кӯшиш кунед"});const need=Math.ceil(f.length*.8);n.disabled=good<need;const now=f.map(x=>x[0].value).join("\u0001");if(now!=last){last=now;send(title,good,f.length-good)}info.textContent=good>=need?"🎉 "+good+" / "+f.length+" дуруст. Давом диҳед.":"⭐ "+good+" / "+f.length+" дуруст. Барои гузаштан "+need+" лозим."});
 n=next();n.disabled=true;f.forEach(([i])=>i.oninput=()=>{n.disabled=true})}
 function quiz(){const Q=cur;const q=Q[qi];el("p","Тест "+(qi+1)+" / "+Q.length,"mut");el("h2",q[0]);let done=false,n;const bs=mix(q.slice(1)).map(o=>el("button",o,"opt",function(){if(done)return;done=true;bs.forEach(b=>{if(b.textContent==q[1])b.classList.add("ok")});if(o==q[1])score++;else{this.classList.add("no");wrong.push(q)}n.disabled=false}));
 n=el("button","Давом →","main",()=>{if(++qi<Q.length)draw();else go(step+1)});n.disabled=true}
@@ -88,10 +88,11 @@ let queue=[];try{queue=JSON.parse(localStorage.getItem("a1_q")||"[]")}catch(e){}
 let sending=false;
 const saveQ=()=>{try{localStorage.setItem("a1_q",JSON.stringify(queue))}catch(e){}};
 async function flush(){if(sending)return;sending=true;while(queue.length){try{await fetch(FORM,{method:"POST",mode:"no-cors",body:new URLSearchParams(queue[0])})}catch(e){break}queue.shift();saveQ()}sending=false}
-function report(ok){const u=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user)||{};
+/* ҳар машқ алоҳида фиристода мешавад. Пешвандҳои "id" ва "Д" сутунҳоро матнӣ нигоҳ медоранд */
+function send(label,good,bad,mark){const u=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user)||{};
 const name=[u.first_name,u.last_name,u.username&&"@"+u.username].filter(Boolean).join(" ")||"Беном";
-/* тартиби саволҳои форма: Ном, Дарс, Хол, ID */
-queue.push({"entry.991772504":String(u.id||""),"entry.1482865350":name,"entry.261935097":String(lesson+1),"entry.45233733":score+" / "+cur.length+(ok?" ✅":" ❌")});saveQ();flush()}
+queue.push({"entry.991772504":"id"+(u.id||""),"entry.1482865350":name,"entry.261935097":"Д"+(lesson+1),"entry.45233733":String(label).replace(/\|/g,"/").slice(0,80)+"|✓"+good+"|✗"+bad+(mark?"|"+mark:"")});saveQ();flush()}
+function report(ok){send("Тест",score,cur.length-score,ok?"✅":"❌")}
 function result(){const need=Math.ceil(cur.length*.8),ok=score>=need;if(ok)store.set("a1_l"+(lesson+1),"1");report(ok);el("div",ok?"🏆":"💪","pop");el("h2",ok?"Дарс гузашт!":"Аз нав кӯшиш кунед");el("div",score+" / "+cur.length+" (барои гузаштан "+need+" лозим)","card");el("p","📤 Натиҷаи шумо ба муаллим фиристода мешавад.","mut");el("button","Такрори дарс","opt",()=>{start();go(0)});if(ok&&lesson<23)el("button","Дарси "+(lesson+2)+" →","opt",()=>{lesson++;go(0)});el("button","Ба рӯйхат","main",()=>go(-1))}
 window.Q1=Q;let lesson=0;
 const S1=[
@@ -409,12 +410,12 @@ S[0].splice(1,0,pictures);
 let wrong=[];
 function lock(){const n=next();n.disabled=true;return n}
 function pick(title,question,opts,sound){return()=>{el("h2",title);if(question)el("div",question,"card");if(sound){el("button","🔈 Шунидан","main",()=>say(sound));el("p","")}
-const msg=el("p","","mut");let n;const bs=mix(opts).map(o=>el("button",o,"opt",function(){if(o==opts[0]){bs.forEach(b=>b.classList.remove("no"));this.classList.add("ok");msg.textContent="✅ Офарин!";n.disabled=false}else{this.classList.add("no");msg.textContent="❌ Боз кӯшиш кунед"}}));n=lock();el("div",null).appendChild(msg)}}
-function match(pairsList){return()=>{el("h2","🧩 Ҷуфт кунед");el("p","Аввал калимаи олмониро пахш кунед, баъд тарҷумаашро.","mut");const box=el("div",null);box.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";let sel=null,done=0,n;
-const mk=(t,key,left)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{if(left){if(sel)sel.b.style.borderColor="";sel={b,key};b.style.borderColor="#2456d6";say(t)}else if(sel){if(sel.key==key){[sel.b,b].forEach(x=>{x.disabled=true;x.classList.add("ok");x.classList.remove("no")});sel=null;if(++done==pairsList.length)n.disabled=false}else{b.classList.add("no");setTimeout(()=>b.classList.remove("no"),600)}}};return b};
+const msg=el("p","","mut");let n,bad=0,solved=false;const bs=mix(opts).map(o=>el("button",o,"opt",function(){if(solved)return;if(o!=opts[0]&&!this.classList.contains("no"))bad++;if(o==opts[0]){solved=true;send(title+(question||sound?": "+(question||sound):""),1,bad);bs.forEach(b=>b.classList.remove("no"));this.classList.add("ok");msg.textContent="✅ Офарин!";n.disabled=false}else{this.classList.add("no");msg.textContent="❌ Боз кӯшиш кунед"}}));n=lock();el("div",null).appendChild(msg)}}
+function match(pairsList){return()=>{el("h2","🧩 Ҷуфт кунед");el("p","Аввал калимаи олмониро пахш кунед, баъд тарҷумаашро.","mut");const box=el("div",null);box.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";let sel=null,done=0,n,bad=0;
+const mk=(t,key,left)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{if(left){if(sel)sel.b.style.borderColor="";sel={b,key};b.style.borderColor="#2456d6";say(t)}else if(sel){if(sel.key==key){[sel.b,b].forEach(x=>{x.disabled=true;x.classList.add("ok");x.classList.remove("no")});sel=null;if(++done==pairsList.length){n.disabled=false;send("Ҷуфт кунед",done,bad)}}else{bad++;b.classList.add("no");setTimeout(()=>b.classList.remove("no"),600)}}};return b};
 const L1=mix(pairsList.map((p,i)=>mk(p[0],i,true))),R=mix(pairsList.map((p,i)=>mk(p[1],i,false)));L1.forEach((b,i)=>box.append(b,R[i]));n=lock()}}
-function build(tg,sentence){return()=>{el("h2","🧱 Ҷумла созед");el("div",tg,"card");const out=el("div",null,"card chips"),pool=el("div",null,"chips");let picked=[],n;const msg=el("p","","mut"),ws=sentence.split(" ");
-const fill=()=>{picked=[];out.innerHTML="";pool.innerHTML="";mix(ws).forEach(w=>{const b=document.createElement("button");b.textContent=w;b.onclick=()=>{picked.push(w);out.append(w+" ");b.disabled=true;if(picked.length==ws.length){const ok=picked.join(" ")==sentence;msg.textContent=ok?"✅ Офарин!":"❌ «Аз нав»-ро пахш кунед";n.disabled=!ok;if(ok)say(sentence)}};pool.appendChild(b)})};fill();
+function build(tg,sentence){return()=>{el("h2","🧱 Ҷумла созед");el("div",tg,"card");const out=el("div",null,"card chips"),pool=el("div",null,"chips");let picked=[],n,bad=0;const msg=el("p","","mut"),ws=sentence.split(" ");
+const fill=()=>{picked=[];out.innerHTML="";pool.innerHTML="";mix(ws).forEach(w=>{const b=document.createElement("button");b.textContent=w;b.onclick=()=>{picked.push(w);out.append(w+" ");b.disabled=true;if(picked.length==ws.length){const ok=picked.join(" ")==sentence;msg.textContent=ok?"✅ Офарин!":"❌ «Аз нав»-ро пахш кунед";n.disabled=!ok;if(ok){say(sentence);send("Ҷумла: "+tg,1,bad)}else bad++}};pool.appendChild(b)})};fill();
 el("button","Аз нав","opt",()=>{fill();msg.textContent="";n.disabled=true});n=lock()}}
 function redo(){if(!wrong.length){el("h2","🌟 Хато надоред!");next();return}
 const q=wrong[0];el("h2","🔁 Такрори хатоҳо");el("p","Боқӣ: "+wrong.length,"mut");el("div",q[0],"card");let n;const msg=el("p","");const bs=mix(q.slice(1)).map(o=>el("button",o,"opt",function(){if(o==q[1]){this.classList.add("ok");bs.forEach(b=>b.disabled=true);n.disabled=false;msg.textContent="✅ Дуруст!"}else{this.classList.add("no");msg.textContent="❌ Боз кӯшиш кунед"}}));
@@ -481,12 +482,16 @@ el("button","Нигоҳ доштан","main",()=>{const m=i.value.match(/spreads
 el("button","🔄 Нав кардан","main",()=>results());const box=el("div");box.textContent="Боркунӣ…";
 el("button","Пайванди ҷадвалро иваз кардан","",()=>{sheet.set("");results()});
 loadSheet(sheet.get()).then(rows=>{box.textContent="";const st=new Map();
-rows.filter(r=>/^\d{5,15}$/.test(r.ID||"")&&/^\d{1,2}$/.test(r["Дарс"]||"")).forEach(r=>{if(!st.has(r.ID))st.set(r.ID,[]);st.get(r.ID).push(r)});
+rows.forEach(r=>{const id=String(r.ID||"").replace(/^id/,""),les=String(r["Дарс"]||"").replace(/^Д/,""),p=String(r["Хол"]||"").split("|");if(!/^\d{5,15}$/.test(id)||!/^\d{1,2}$/.test(les))return;
+let x;if(p.length>=3)x={label:p[0],good:+p[1].slice(1)||0,bad:+p[2].slice(1)||0,mark:p[3]||""};else{const m=p[0].match(/(\d+) \/ (\d+) *(✅|❌)/);if(!m)return;x={label:"Тест",good:+m[1],bad:m[2]-m[1],mark:m[3]}}
+x.les=+les;x.time=r.time;const name=r["Ном"]&&r["Ном"]!="null"?r["Ном"]:"";if(!st.has(id))st.set(id,{name:"",a:[]});const u=st.get(id);if(name)u.name=name;u.a.push(x)});
 const add=(p,tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;p.appendChild(e);return e};
+const sum=a=>{const g=a.reduce((t,x)=>t+x.good,0),b=a.reduce((t,x)=>t+x.bad,0);return "✅ "+g+" дуруст · ❌ "+b+" хато"+(g+b?" · "+Math.round(g/(g+b)*100)+"%":"")};
 if(!st.size){add(box,"div","Ҳанӯз натиҷа нест.","card");return}add(box,"h2","Хонандагон: "+st.size);
-[...st].reverse().forEach(([id,a])=>{const d=add(box,"details","","card"),s=add(d,"summary","");const done=new Set(a.filter(r=>r["Хол"].includes("✅")).map(r=>r["Дарс"])).size;
-add(s,"b",a[a.length-1]["Ном"]||id);add(s,"div",done+" / 24 дарс гузашт · "+a.length+" кӯшиш","mut");
-a.slice().reverse().forEach(r=>add(d,"div","Дарси "+r["Дарс"]+": "+r["Хол"]+" · "+r.time))})}).catch(e=>box.textContent=e.message)}
+[...st].reverse().forEach(([id,u])=>{const d=add(box,"details","","card"),s=add(d,"summary","");const passed=new Set(u.a.filter(x=>x.mark=="✅").map(x=>x.les)),les=[...new Set(u.a.map(x=>x.les))].sort((a,b)=>a-b);
+add(s,"b",u.name||id);add(s,"div",passed.size+" / 24 дарс гузашт","mut");add(s,"div",sum(u.a),"mut");add(s,"div","Охирин: "+u.a[u.a.length-1].time,"mut");
+les.forEach(n=>{const a=u.a.filter(x=>x.les==n),ld=add(d,"details","");ld.style.cssText="margin-top:10px;border-top:1px solid #d8dbea;padding-top:8px";const ls=add(ld,"summary","");add(ls,"b","Дарси "+n+(passed.has(n)?" ✅":" ⏳"));add(ls,"div",sum(a),"mut");
+a.forEach(x=>{const row=add(ld,"div","");row.style.margin="8px 0 0 14px";add(row,"div",x.label+" "+x.mark);add(row,"div","✅ "+x.good+" · ❌ "+x.bad+" · "+x.time,"mut")})})})}).catch(e=>box.textContent=e.message)}
 function admin(msg){app.innerHTML="";el("button","← Бозгашт","",()=>draw());el("h2","⚙️ Панели админ");
 el("button","📊 Натиҷаҳои хонандагон","main",()=>results());
 if(msg)el("div",msg,"card");
