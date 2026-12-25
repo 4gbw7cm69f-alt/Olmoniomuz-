@@ -90,7 +90,8 @@ const saveQ=()=>{try{localStorage.setItem("a1_q",JSON.stringify(queue))}catch(e)
 async function flush(){if(sending)return;sending=true;while(queue.length){try{await fetch(FORM,{method:"POST",mode:"no-cors",body:new URLSearchParams(queue[0])})}catch(e){break}queue.shift();saveQ()}sending=false}
 function report(ok){const u=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user)||{};
 const name=[u.first_name,u.last_name,u.username&&"@"+u.username].filter(Boolean).join(" ")||"Беном";
-queue.push({"entry.1482865350":String(u.id||""),"entry.261935097":name,"entry.45233733":String(lesson+1),"entry.991772504":score+" / "+cur.length+(ok?" ✅":" ❌")});saveQ();flush()}
+/* тартиби саволҳои форма: Ном, Дарс, Хол, ID */
+queue.push({"entry.991772504":String(u.id||""),"entry.1482865350":name,"entry.261935097":String(lesson+1),"entry.45233733":score+" / "+cur.length+(ok?" ✅":" ❌")});saveQ();flush()}
 function result(){const need=Math.ceil(cur.length*.8),ok=score>=need;if(ok)store.set("a1_l"+(lesson+1),"1");report(ok);el("div",ok?"🏆":"💪","pop");el("h2",ok?"Дарс гузашт!":"Аз нав кӯшиш кунед");el("div",score+" / "+cur.length+" (барои гузаштан "+need+" лозим)","card");el("p","📤 Натиҷаи шумо ба муаллим фиристода мешавад.","mut");el("button","Такрори дарс","opt",()=>{start();go(0)});if(ok&&lesson<23)el("button","Дарси "+(lesson+2)+" →","opt",()=>{lesson++;go(0)});el("button","Ба рӯйхат","main",()=>go(-1))}
 window.Q1=Q;let lesson=0;
 const S1=[
