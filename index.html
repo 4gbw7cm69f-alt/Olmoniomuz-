@@ -468,7 +468,27 @@ return r.json()}
 async function readList(){const f=await gh("GET");return{sha:f&&f.sha,lines:f?unb64(f.content).split("\n").filter(l=>l.trim()):[]}}
 /* ҳар тағйир аввал файли навро мехонад, то чизе гум нашавад */
 async function change(fn){const f=await readList();const body={message:"allow.txt: аз панели админ",content:b64(fn(f.lines).join("\n")+"\n")};if(f.sha)body.sha=f.sha;await gh("PUT",body)}
+/* ===== Натиҷаҳо дар панели админ. Пайванди ҷадвал танҳо дар телефони соҳиб мемонад, дар код нест ===== */
+const sheet={get(){try{return localStorage.getItem("a1_sheet")||""}catch(e){return ""}},set(v){try{v?localStorage.setItem("a1_sheet",v):localStorage.removeItem("a1_sheet")}catch(e){}}};
+function loadSheet(id){return new Promise((ok,bad)=>{const fn="gv"+Date.now(),s=document.createElement("script");const end=()=>{clearTimeout(t);s.remove();window[fn]=()=>{}};
+const fail=()=>{end();bad(new Error("Ҷадвал кушода нашуд. Дастрасиро «Все, у кого есть ссылка» кунед ва интернетро санҷед."))};const t=setTimeout(fail,15000);
+window[fn]=r=>{if(!r||r.status=="error")return fail();end();const names=r.table.cols.map(c=>(c.label||"").trim());
+ok(r.table.rows.map(row=>{const o={};row.c.forEach((c,i)=>o[names[i]||("c"+i)]=c?String(c.f!=null&&i==0?c.f:c.v):"");o.time=row.c[0]?String(row.c[0].f||row.c[0].v):"";return o}))};
+s.onerror=fail;s.src="https://docs.google.com/spreadsheets/d/"+id+"/gviz/tq?headers=1&tqx=out:json;responseHandler:"+fn+"&t="+Date.now();document.body.appendChild(s)})}
+function results(msg){app.innerHTML="";el("button","← Бозгашт","",()=>admin());el("h2","📊 Натиҷаҳо");if(msg)el("div",msg,"card");
+if(!sheet.get()){el("div","Пайванди ҷадвали ҷавобҳоро (Google Sheets) як бор гузоред.","card");const i=el("input");i.placeholder="https://docs.google.com/spreadsheets/d/…";i.autocomplete="off";
+el("button","Нигоҳ доштан","main",()=>{const m=i.value.match(/spreadsheets\/d\/([\w-]{20,})/);if(!m)return alert("Ин пайванди ҷадвал нест. Он бояд spreadsheets/d/ дошта бошад.");sheet.set(m[1]);results()});return}
+el("button","🔄 Нав кардан","main",()=>results());const box=el("div");box.textContent="Боркунӣ…";
+el("button","Пайванди ҷадвалро иваз кардан","",()=>{sheet.set("");results()});
+loadSheet(sheet.get()).then(rows=>{box.textContent="";const st=new Map();
+rows.filter(r=>/^\d{5,15}$/.test(r.ID||"")&&/^\d{1,2}$/.test(r["Дарс"]||"")).forEach(r=>{if(!st.has(r.ID))st.set(r.ID,[]);st.get(r.ID).push(r)});
+const add=(p,tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;p.appendChild(e);return e};
+if(!st.size){add(box,"div","Ҳанӯз натиҷа нест.","card");return}add(box,"h2","Хонандагон: "+st.size);
+[...st].reverse().forEach(([id,a])=>{const d=add(box,"details","","card"),s=add(d,"summary","");const done=new Set(a.filter(r=>r["Хол"].includes("✅")).map(r=>r["Дарс"])).size;
+add(s,"b",a[a.length-1]["Ном"]||id);add(s,"div",done+" / 24 дарс гузашт · "+a.length+" кӯшиш","mut");
+a.slice().reverse().forEach(r=>add(d,"div","Дарси "+r["Дарс"]+": "+r["Хол"]+" · "+r.time))})}).catch(e=>box.textContent=e.message)}
 function admin(msg){app.innerHTML="";el("button","← Бозгашт","",()=>draw());el("h2","⚙️ Панели админ");
+el("button","📊 Натиҷаҳои хонандагон","main",()=>results());
 if(msg)el("div",msg,"card");
 if(!tok.get()){el("div","Як бор калиди GitHub-ро гузоред. Он танҳо дар ҳамин телефон нигоҳ дошта мешавад. Онро ба касе нафиристед.","card");
 const i=el("input");i.type="password";i.placeholder="github_pat_…";i.autocomplete="off";
