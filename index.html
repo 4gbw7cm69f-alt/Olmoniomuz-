@@ -1870,7 +1870,7 @@ ok.onclick=async()=>{if(i.value.trim().length<3)return alert("Номро пур�
 certFile().then(f=>idHash(id).then(h=>{const c=parseCerts(f.text).find(c=>c.who==h&&c.level==lv);c?open(c):ask()})).catch(ask)})}
 /* ҷадвали пешсафон: админ онро ба ranking.txt менависад, хонандагон мехонанд (бе ID ва бе @username) */
 const RURL=API.replace("allow.txt","ranking.txt");
-const cleanName=s=>String(s||"").replace(/@\S+/g,"").replace(/[\s\u3164\u2800\u200b-\u200f|]+/g," ").trim();
+const cleanName=s=>String(s||"").replace(/@\S*/g,"").replace(/[\s\u3164\u2800\u200b-\u200f|]+/g," ").trim();
 async function publishRank(sorted){
 if(!tok.get())return"";
 const f0=await certFile(),certs=parseCerts(f0.text);
