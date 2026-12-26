@@ -455,7 +455,7 @@ const start=()=>{wrong=[];qi=0;score=0;cur=makeQuiz()};
 function draw(){app.innerHTML="";const has=i=>!!store.get("a1_l"+(i+1));
 if(step<0){const done=L.map((l,i)=>i).filter(has).length;el("h2","Курси A1 — 24 дарс");el("div",done+" / 24 анҷом шуд","mut");el("div",null,"bar").innerHTML="<i style='width:"+done/24*100+"%'></i>";
 if(isOwner)el("button","⚙️ Панели админ","main",()=>admin()).style.margin="0 0 12px";
-myCerts();
+el("button","🏆 Ҷадвали пешсафон","main",showRank);myCerts();
 L.forEach((l,i)=>{const open=i==0||has(i-1)||has(i);const b=el("button",null,"row",()=>{lesson=i;go(0)});b.innerHTML="<span class='ic' style='background:"+COL[i%7]+"33'>"+[...new Intl.Segmenter().segment(SC[i])][0].segment+"</span><span><b>"+(i+1)+". "+l[0]+"</b><br><span class='mut'>"+l[1]+"</span></span><span>"+(has(i)?"✅":open?"▶️":"🔒")+"</span>";if(PH[i]){const ic=b.querySelector(".ic");ic.textContent="";ic.style.background="url("+PH[i][0]+") center top/cover";ic.style.width=ic.style.height="52px";ic.style.flex="none"}b.disabled=!open});return}
 const steps=S[lesson];if(step==0)start();el("button","← Бозгашт","",()=>go(-1));el("div",null,"bar").innerHTML="<i style='width:"+(step+1)/steps.length*100+"%'></i>";banner();steps[step]()}
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
@@ -494,7 +494,7 @@ const sum=a=>{const g=a.reduce((t,x)=>t+x.good,0),b=a.reduce((t,x)=>t+x.bad,0);r
 if(!st.size){add(box,"div","Ҳанӯз натиҷа нест.","card");return}add(box,"h2","Хонандагон: "+st.size);
 /* пешсаф: аввал дарсҳои гузашта, баъд ҷавобҳои дуруст, баъд фоиз */
 const score3=u=>{const g=u.a.reduce((t,x)=>t+x.good,0),b=u.a.reduce((t,x)=>t+x.bad,0);return[new Set(u.a.filter(x=>x.mark=="✅").map(x=>x.les)).size,g,g/(g+b||1)]};
-[...st].sort((p,q)=>{const a=score3(p[1]),b=score3(q[1]);return b[0]-a[0]||b[1]-a[1]||b[2]-a[2]}).forEach(([id,u],rank)=>{const d=add(box,"details","","card"),s=add(d,"summary","");const passed=new Set(u.a.filter(x=>x.mark=="✅").map(x=>x.les)),les=[...new Set(u.a.map(x=>x.les))].sort((a,b)=>a-b);
+const sorted=[...st].sort((p,q)=>{const a=score3(p[1]),b=score3(q[1]);return b[0]-a[0]||b[1]-a[1]||b[2]-a[2]});const pub=add(box,"div","","mut");publishRank(sorted).then(m=>pub.textContent=m).catch(e=>pub.textContent="❌ Ҷадвали хонандагон нав нашуд: "+e.message);sorted.forEach(([id,u],rank)=>{const d=add(box,"details","","card"),s=add(d,"summary","");const passed=new Set(u.a.filter(x=>x.mark=="✅").map(x=>x.les)),les=[...new Set(u.a.map(x=>x.les))].sort((a,b)=>a-b);
 add(s,"b",(["🥇","🥈","🥉"][rank]||(rank+1)+".")+" "+(u.name.replace(/[\s\u3164\u2800\u200b-\u200f]+/g," ").trim()||id));s.style.overflowWrap="anywhere";add(s,"div",passed.size+" / 24 дарс гузашт","mut");certRow(d,id,u.name,passed,u.a);add(s,"div",sum(u.a),"mut");add(s,"div","Охирин: "+u.a[u.a.length-1].time,"mut");
 les.forEach(n=>{const a=u.a.filter(x=>x.les==n),ld=add(d,"details","");ld.style.cssText="margin-top:10px;border-top:1px solid #d8dbea;padding-top:8px";const ls=add(ld,"summary","");add(ls,"b","Дарси "+n+(passed.has(n)?" ✅":" ⏳"));add(ls,"div",sum(a),"mut");
 a.forEach(x=>{const row=add(ld,"div","");row.style.margin="8px 0 0 14px";add(row,"div",x.label+" "+x.mark);add(row,"div","✅ "+x.good+" · ❌ "+x.bad+" · "+x.time,"mut")})})})}).catch(e=>box.textContent=e.message)}
@@ -1868,6 +1868,28 @@ const open=c=>btn("🎓 Дидани сертификати "+lv,()=>showCert(c,
 const ask=()=>{const b=btn("🎓 Додани сертификати "+lv,()=>{wrap.textContent="Ному насаби хонанда бо ҳарфҳои лотинӣ (чунон ки дар шиноснома):";const i=document.createElement("input");i.value=name.replace(/@\S+/g,"").replace(/[^\p{L}\p{M}' -]/gu,"").replace(/\s+/g," ").trim();const ok=document.createElement("button");ok.textContent="Тасдиқ";
 ok.onclick=async()=>{if(i.value.trim().length<3)return alert("Номро пурра нависед.");if(/\p{Script=Cyrillic}/u.test(i.value))return alert("Номро бо ҳарфҳои лотинӣ нависед, масалан: Ali Valiev");ok.disabled=true;try{showCert(await issueCert(id,lv,i.value),()=>results())}catch(e){ok.disabled=false;alert(e.message)}};wrap.append(i,ok)})};
 certFile().then(f=>idHash(id).then(h=>{const c=parseCerts(f.text).find(c=>c.who==h&&c.level==lv);c?open(c):ask()})).catch(ask)})}
+/* ҷадвали пешсафон: админ онро ба ranking.txt менависад, хонандагон мехонанд (бе ID ва бе @username) */
+const RURL=API.replace("allow.txt","ranking.txt");
+const cleanName=s=>String(s||"").replace(/@\S+/g,"").replace(/[\s\u3164\u2800\u200b-\u200f|]+/g," ").trim();
+async function publishRank(sorted){
+if(!tok.get())return"";
+const f0=await certFile(),certs=parseCerts(f0.text);
+const rows=[];for(const[id,u]of sorted){const g=u.a.reduce((t,x)=>t+x.good,0),b=u.a.reduce((t,x)=>t+x.bad,0),h=await idHash(id);
+rows.push({n:cleanName(u.name)||"Хонанда",d:new Set(u.a.filter(x=>x.mark=="✅").map(x=>x.les)).size,p:Math.round(g/(g+b||1)*100),c:certs.filter(c=>c.who==h).map(c=>c.level).sort()})}
+const text=JSON.stringify(rows),h={Authorization:"Bearer "+tok.get(),Accept:"application/vnd.github+json"};
+const r=await fetch(RURL+"?t="+Date.now(),{headers:h,cache:"no-store"});let sha;
+if(r.ok){const j=await r.json();if(unb64(j.content)==text)return"✅ Ҷадвали хонандагон нав аст.";sha=j.sha}else if(r.status!=404)throw new Error("GitHub "+r.status);
+const w=await fetch(RURL,{method:"PUT",headers:h,body:JSON.stringify({message:"ranking",content:b64(text),sha})});
+if(!w.ok)throw new Error("GitHub "+w.status);
+return"✅ Ҷадвали хонандагон нав шуд. Онҳо онро баъди 1–10 дақиқа мебинанд."}
+async function showRank(){app.innerHTML="";el("button","← Бозгашт","",()=>draw());el("h2","🏆 Пешсафон");const box=el("div");box.textContent="Боркунӣ…";
+try{const r=await fetch("ranking.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok&&r.status!=404)throw 0;const rows=r.status==404?[]:await r.json();box.textContent="";
+const add=(p,t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;p.appendChild(e);return e};
+if(!rows.length){add(box,"div","Ҳанӯз натиҷа нест.","card");return}
+const u=(window.Telegram&&Telegram.WebApp.initDataUnsafe.user)||{},me=cleanName([u.first_name,u.last_name].join(" "));
+rows.forEach((x,i)=>{const d=add(box,"div","","card");d.style.overflowWrap="anywhere";const mine=me&&x.n==me;if(mine)d.style.border="2px solid #3355d1";
+add(d,"b",(["🥇","🥈","🥉"][i]||(i+1)+".")+" "+x.n+(mine?" (шумо)":""));add(d,"div",x.d+" / 24 дарс · "+x.p+"% дуруст","mut");if(x.c.length)add(d,"div","🎓 "+x.c.join(", "),"mut")})}
+catch(e){box.textContent="Ҷадвал бор нашуд. Интернетро санҷед ва аз нав кӯшиш кунед."}}
 /* дастрасӣ: танҳо ID-ҳои файли allow.txt */
 const OWNER=["7215886835"]; /* соҳиби бот: ҳамеша медарояд */
 (async()=>{const vc=new URLSearchParams(location.search).get("cert");if(vc)return verify(vc);const id=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user&&Telegram.WebApp.initDataUnsafe.user.id;
