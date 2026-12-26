@@ -521,8 +521,11 @@ function draw(){app.innerHTML="";const has=i=>!!store.get("a1_l"+(i+1));
 if(step<0){const done=L.map((l,i)=>i).filter(has).length;el("h2","Курси A1 — 24 дарс");el("div",done+" / 24 анҷом шуд","mut");el("div",null,"bar").innerHTML="<i style='width:"+done/24*100+"%'></i>";
 if(isOwner)el("button","⚙️ Панели админ","main",()=>admin()).style.margin="0 0 12px";
 el("button","🏆 Ҷадвали пешсафон","main",showRank);myCerts();
-L.forEach((l,i)=>{const open=i==0||has(i-1)||has(i);const b=el("button",null,"row",()=>{lesson=i;go(0)});b.innerHTML="<span class='ic' style='background:"+COL[i%7]+"33'>"+[...new Intl.Segmenter().segment(SC[i])][0].segment+"</span><span><b>"+(i+1)+". "+l[0]+"</b><br><span class='mut'>"+l[1]+"</span></span><span>"+(has(i)?"✅":open?"▶️":"🔒")+"</span>";if(PH[i]){const ic=b.querySelector(".ic");ic.textContent="";ic.style.background="url("+PH[i][0]+") center top/cover";ic.style.width=ic.style.height="52px";ic.style.flex="none"}b.disabled=!open});return}
-const steps=S[lesson];if(step==0)start();el("button","← Бозгашт","",()=>go(-1));el("div",null,"bar").innerHTML="<i style='width:"+(step+1)/steps.length*100+"%'></i>";banner();steps[step]()}
+L.forEach((l,i)=>{const open=isOwner||i==0||has(i-1)||has(i);const b=el("button",null,"row",()=>{lesson=i;go(0)});b.innerHTML="<span class='ic' style='background:"+COL[i%7]+"33'>"+[...new Intl.Segmenter().segment(SC[i])][0].segment+"</span><span><b>"+(i+1)+". "+l[0]+"</b><br><span class='mut'>"+l[1]+"</span></span><span>"+(has(i)?"✅":open?"▶️":"🔒")+"</span>";if(PH[i]){const ic=b.querySelector(".ic");ic.textContent="";ic.style.background="url("+PH[i][0]+") center top/cover";ic.style.width=ic.style.height="52px";ic.style.flex="none"}b.disabled=!open});return}
+const steps=S[lesson];if(step==0)start();el("button","← Бозгашт","",()=>go(-1));el("div",null,"bar").innerHTML="<i style='width:"+(step+1)/steps.length*100+"%'></i>";banner();
+/* танҳо соҳиби бот: дарсро бе иҷрои машқҳо аз назар гузаронидан */
+if(isOwner){const k=step,last=k+2>=steps.length;el("div","👁 Назорат (танҳо шумо мебинед) · саҳифаи "+(k+1)+" / "+steps.length,"mut");el("button",last?"⏹ Ба рӯйхати дарсҳо":"⏭ Саҳифаи навбатӣ бе машқ","opt",()=>go(last?-1:k+1))}
+steps[step]()}
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
 /* ===== Панели админ (танҳо соҳиби бот) ===== */
 let isOwner=false;
