@@ -491,8 +491,10 @@ x.les=+les;x.time=r.time;const name=r["Ном"]&&r["Ном"]!="null"?r["Ном"]
 const add=(p,tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;p.appendChild(e);return e};
 const sum=a=>{const g=a.reduce((t,x)=>t+x.good,0),b=a.reduce((t,x)=>t+x.bad,0);return "✅ "+g+" дуруст · ❌ "+b+" хато"+(g+b?" · "+Math.round(g/(g+b)*100)+"%":"")};
 if(!st.size){add(box,"div","Ҳанӯз натиҷа нест.","card");return}add(box,"h2","Хонандагон: "+st.size);
-[...st].reverse().forEach(([id,u])=>{const d=add(box,"details","","card"),s=add(d,"summary","");const passed=new Set(u.a.filter(x=>x.mark=="✅").map(x=>x.les)),les=[...new Set(u.a.map(x=>x.les))].sort((a,b)=>a-b);
-add(s,"b",u.name||id);add(s,"div",passed.size+" / 24 дарс гузашт","mut");add(s,"div",sum(u.a),"mut");add(s,"div","Охирин: "+u.a[u.a.length-1].time,"mut");
+/* пешсаф: аввал дарсҳои гузашта, баъд ҷавобҳои дуруст, баъд фоиз */
+const score3=u=>{const g=u.a.reduce((t,x)=>t+x.good,0),b=u.a.reduce((t,x)=>t+x.bad,0);return[new Set(u.a.filter(x=>x.mark=="✅").map(x=>x.les)).size,g,g/(g+b||1)]};
+[...st].sort((p,q)=>{const a=score3(p[1]),b=score3(q[1]);return b[0]-a[0]||b[1]-a[1]||b[2]-a[2]}).forEach(([id,u],rank)=>{const d=add(box,"details","","card"),s=add(d,"summary","");const passed=new Set(u.a.filter(x=>x.mark=="✅").map(x=>x.les)),les=[...new Set(u.a.map(x=>x.les))].sort((a,b)=>a-b);
+add(s,"b",(["🥇","🥈","🥉"][rank]||(rank+1)+".")+" "+(u.name.replace(/[\s\u3164\u2800\u200b-\u200f]+/g," ").trim()||id));s.style.overflowWrap="anywhere";add(s,"div",passed.size+" / 24 дарс гузашт","mut");add(s,"div",sum(u.a),"mut");add(s,"div","Охирин: "+u.a[u.a.length-1].time,"mut");
 les.forEach(n=>{const a=u.a.filter(x=>x.les==n),ld=add(d,"details","");ld.style.cssText="margin-top:10px;border-top:1px solid #d8dbea;padding-top:8px";const ls=add(ld,"summary","");add(ls,"b","Дарси "+n+(passed.has(n)?" ✅":" ⏳"));add(ls,"div",sum(a),"mut");
 a.forEach(x=>{const row=add(ld,"div","");row.style.margin="8px 0 0 14px";add(row,"div",x.label+" "+x.mark);add(row,"div","✅ "+x.good+" · ❌ "+x.bad+" · "+x.time,"mut")})})})}).catch(e=>box.textContent=e.message)}
 function admin(msg){app.innerHTML="";el("button","← Бозгашт","",()=>draw());el("h2","⚙️ Панели админ");
