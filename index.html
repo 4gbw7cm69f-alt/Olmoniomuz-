@@ -498,20 +498,20 @@ S.forEach(st=>st.splice(st.length-1,0,redo));
 GQ[1]=[["Madina? — ___ ist Madina.","Sie","Er","Du"],["du ___ aus Tadschikistan.","kommst","komme","kommt"],["Ich ___ Ali.","bin","bist","ist"]];
 S[0].splice(S[0].findIndex(f=>String(f).includes("Чӣ тавр мепурсем"))+1,0,()=>gcheck(GQ[1]));
 S.forEach((st,k)=>{if(!k)return;const q=GQ[k+1];if(!q)return;for(let i=0;i<st.length;i++)if(String(st[i]).includes("SIMPLE[n]")){st.splice(i+1,0,()=>gcheck(q));break}});
-S[0].splice(S[0].length-1,0,()=>talk([["Hallo! Wie heißt du?","Салом! Номи ту чист?","Ich heiße Ali."],["Woher kommst du?","Ту аз куҷо ҳастӣ?","Ich komme aus Tadschikistan."],["Wohnst du in Duschanbe?","Ту дар Душанбе зиндагӣ мекунӣ?","Ja, ich wohne in Duschanbe."]]));
+S[0].splice(S[0].indexOf(quiz),0,()=>talk([["Hallo! Wie heißt du?","Салом! Номи ту чист?","Ich heiße Ali."],["Woher kommst du?","Ту аз куҷо ҳастӣ?","Ich komme aus Tadschikistan."],["Wohnst du in Duschanbe?","Ту дар Душанбе зиндагӣ мекунӣ?","Ja, ich wohne in Duschanbe."]]));
 /* Машқҳои нав барои дарсҳои 2–23 */
 const MC={2:"___ wohnst du? — In Berlin.|Wo|Woher|Wer",3:"Das ist ___ Mutter. (ман)|meine|mein|meinen",4:"du ___ (arbeiten)|arbeitest|arbeitst|arbeitet",5:"er ___ (sprechen)|spricht|sprecht|sprichst",6:"Ich stehe um 7 Uhr ___.|auf|an|ein",7:"___ Montag habe ich Zeit.|Am|Um|Von",8:"Ich mag ___ Milch. (инкор)|keine|kein|nicht",9:"Ich möchte ___ Kaffee.|einen|ein|eine",10:"Was ___ die Äpfel?|kosten|kostet|koste",11:"Es gibt ___ Balkon. (нест)|keinen|kein|keine",13:"Die Bank ist neben ___ Post.|der|die|dem",14:"Ich fahre mit ___ Bus.|dem|der|den",15:"Ich ___ Musik gehört.|habe|bin|hat",16:"Ich ___ in die Berge gefahren.|bin|habe|ist",17:"Ба шахси бегона мегӯем:|Trinken Sie Wasser!|Trink Wasser!|Trinkt Wasser!",18:"Das ist eine ___ Jacke. (neu)|neue|neuer|neues",19:"Ich muss heute ___.|putzen|putze|geputzt",20:"er ___ (wollen)|will|willt|wollt",21:"Ich helfe ___. (ту)|dir|dich|du",22:"Ich lade dich ___.|ein|an|mit",23:"Bald ___ in Deutschland. (ӯ)|studiert er|er studiert|studieren er"};
 (()=>{const real=list;let got=[];list=a=>got.push(a);
 for(let n=2;n<=23;n++){if(n==12)continue;const s=S[n-1];got=[];
-s.slice(0,4).forEach(f=>{try{f()}catch(e){}});
+s.slice(0,5).forEach(f=>{try{f()}catch(e){}});
 const W=got.find(a=>!a[0][0].startsWith("A:")),D=got.find(a=>a[0][0].startsWith("A:"));
 const uniq=W.filter((w,i)=>W.findIndex(q=>q[1]==w[1]||q[0]==w[0])==i);
 const k=Math.max(1,Math.floor(uniq.length/5)),m=uniq.filter((w,i)=>i%k==0).slice(0,5);
 const rest=uniq.filter(w=>!m.includes(w)),h=(rest.length>=4?rest:uniq).slice(0,4).map(w=>w[0]);
 const B=(D||[]).map(r=>[r[0].replace(/^[AB]:\s*/,""),r[1]]).filter(r=>{const c=r[0].split(" ").length;return c>=3&&c<=7}).slice(0,2);
 const c=MC[n].split("|");
-const gi=s.findIndex((f,i)=>i>0&&String(f).includes('"Грамматика"'));
-const a=s.slice();a.splice(gi+1,0,pick("✏️ Санҷед",c[0],c.slice(1)));
+const gi=s.findIndex((f,i)=>i>0&&String(f).includes("SIMPLE[n]"));if(gi<0)throw new Error("gram "+n);
+const a=s.slice();if(!GQ[n])a.splice(gi+1,0,pick("✏️ Санҷед",c[0],c.slice(1)));
 a.splice(gi,0,match(m),pick("👂 Гӯш кунед ва интихоб кунед","",h,h[0]));
 a.splice(a.length-3,0,...B.map(r=>build(r[1],r[0])));
 S[n-1]=a}
