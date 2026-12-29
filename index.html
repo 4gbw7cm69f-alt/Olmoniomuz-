@@ -559,7 +559,7 @@ const row=(head,info,w,tj)=>{const d=el("div",null,"grammar-card");d.innerHTML="
 SOUNDS.forEach(g=>{if(g===SOUNDS[0]){el("h2","Алифбо");ABC.forEach(a=>{const[l,n]=a[0].split(" ");row(l+" "+l.toLowerCase(),"номаш «"+n+"»",a[1],a[2])})}el("h2",g[0]);g[1].forEach(x=>row(x[0],x[1],x[2],x[3]))});
 el("button","Ба дарсҳо →","main",()=>draw());window.scrollTo(0,0)}
 /* пардохт: 3 дарси аввал ройгон */
-const FREE=3,PRICE=249,PAY_NUM="009664199",PAY_NAME="Бузургмеҳр Абдуллоев",PAY_TG="",CHECK_URL="https://script.google.com/macros/s/AKfycbzFHqD981g6Sqmhwl_ww2tRuXBJSxlwMUWIP37_MbZcXmoC-1FP_mBw1Uv4QvIeuyVeZg/exec";
+const FREE=3,PRICE=149,PAY_NUM="009664199",PAY_NAME="Бузургмеҳр Абдуллоев",PAY_TG="",CHECK_URL="https://script.google.com/macros/s/AKfycbzFHqD981g6Sqmhwl_ww2tRuXBJSxlwMUWIP37_MbZcXmoC-1FP_mBw1Uv4QvIeuyVeZg/exec";
 let paid=false,myId="",myName="";
 /* расми чек → Google Apps Script → Telegram-и муаллим (калиди бот танҳо дар скрипт аст) */
 function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.8).split(",")[1])};im.onerror=no;im.src=u})}
@@ -645,7 +645,7 @@ try{await change(ls=>ls.filter(l=>l.trim().split(/\s/)[0]!=v).concat((v+" "+n).t
 if(sheet.get()){const rq=el("div");rq.textContent="Дархостҳо боркунӣ…";
 Promise.all([loadSheet(sheet.get()),readList()]).then(([rows,f])=>{const have=new Set(f.lines.map(l=>l.trim().split(/\s/)[0])),no=new Set((store.get("a1_no")||"").split(",")),w=new Map();
 rows.forEach(r=>{const v=String(r.ID||"").replace(/^id/,"");if(String(r["Дарс"]||"")=="Д0"&&/^\d{5,15}$/.test(v)&&!have.has(v)&&!no.has(v))w.set(v,String(r["Ном"]||"").replace(/\s+/g," ").trim())});
-rq.textContent="";const t=document.createElement("h2");t.textContent="📨 Дархостҳо: "+w.size;rq.appendChild(t);const hint=document.createElement("div");hint.className="mut";hint.textContent="Пеш аз «Иҷозат» пардохти 249 сомониро дар Алиф санҷед.";rq.appendChild(hint);
+rq.textContent="";const t=document.createElement("h2");t.textContent="📨 Дархостҳо: "+w.size;rq.appendChild(t);const hint=document.createElement("div");hint.className="mut";hint.textContent="Пеш аз «Иҷозат» пардохти 149 сомониро дар Алиф санҷед.";rq.appendChild(hint);
 w.forEach((n,v)=>{const row=document.createElement("div");row.className="card";row.style.overflowWrap="anywhere";const d=document.createElement("div");d.textContent=(n||"Беном")+" · "+v;
 const ok=document.createElement("button");ok.className="main";ok.textContent="✅ Иҷозат";const x=document.createElement("button");x.textContent="Рад кардан";
 ok.onclick=async()=>{ok.disabled=true;try{await change(ls=>ls.filter(l=>l.trim().split(/\s/)[0]!=v).concat((v+" "+n).trim()));admin("✅ Иҷозат дода шуд. Хонанда баъди 1–10 дақиқа медарояд.")}catch(e){ok.disabled=false;alert(e.message)}};
