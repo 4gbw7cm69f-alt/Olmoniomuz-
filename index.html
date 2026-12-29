@@ -525,16 +525,23 @@ const row=(head,info,w,tj)=>{const d=el("div",null,"grammar-card");d.innerHTML="
 SOUNDS.forEach(g=>{if(g===SOUNDS[0]){el("h2","Алифбо");ABC.forEach(a=>{const[l,n]=a[0].split(" ");row(l+" "+l.toLowerCase(),"номаш «"+n+"»",a[1],a[2])})}el("h2",g[0]);g[1].forEach(x=>row(x[0],x[1],x[2],x[3]))});
 el("button","Ба дарсҳо →","main",()=>draw());window.scrollTo(0,0)}
 /* пардохт: 3 дарси аввал ройгон */
-const FREE=3,PRICE=249,PAY_NUM="",PAY_TG="";
+const FREE=3,PRICE=249,PAY_NUM="009664199",PAY_NAME="Бузургмеҳр Абдуллоев",PAY_TG="",CHECK_URL="https://script.google.com/macros/s/AKfycbzFHqD981g6Sqmhwl_ww2tRuXBJSxlwMUWIP37_MbZcXmoC-1FP_mBw1Uv4QvIeuyVeZg/exec";
 let paid=false,myId="",myName="";
+/* расми чек → Google Apps Script → Telegram-и муаллим (калиди бот танҳо дар скрипт аст) */
+function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.8).split(",")[1])};im.onerror=no;im.src=u})}
+function checkBox(nm){el("div","📎 Расми чекро интихоб кунед:","card");const f=el("input");f.type="file";f.accept="image/*";
+const b=el("button","📤 Фиристодани чек","main",async()=>{const v=nm.value.trim();if(v.length<2)return alert("Номро нависед.");if(!f.files[0])return alert("Аввал расми чекро интихоб кунед.");
+b.disabled=true;b.textContent="Фиристода мешавад…";
+try{const img=await shrink(f.files[0]);const r=await fetch(CHECK_URL,{method:"POST",body:JSON.stringify({id:myId,name:v,img})});if((await r.text()).trim()!="ok")throw 0;
+const k=lesson;lesson=-1;send("Дархост",0,0,"");lesson=k;store.set("a1_req","1");b.textContent="✅ Чек ба муаллим фиристода шуд"}catch(e){b.disabled=false;b.textContent="❌ Нашуд. Аз нав кӯшиш кунед"}})}
 function payPage(){app.innerHTML="";el("button","← Ба рӯйхати дарсҳо","",()=>{step=-1;draw();scrollTo(0,0)});el("div","🔓","pop");el("h2","Курси пурра — "+PRICE+" сомонӣ");
 el("div","3 дарси аввал ройгон буд. Барои дарсҳои 4–24 пардохт лозим.","card");
-el("div","1. "+PRICE+" сомониро тавассути Алиф "+(PAY_NUM?"ба рақами "+PAY_NUM+" ":"")+"гузаронед."+(PAY_NUM?"":" Рақамро аз муаллим пурсед."),"card");
-el("div","2. Номи худро нависед ва тугмаро пахш кунед."+(PAY_TG?" Расидро ба @"+PAY_TG+" фиристед.":" Расиди пардохтро нигоҳ доред."),"card");
+el("div","1. "+PRICE+" сомониро тавассути Алиф "+(PAY_NUM?"ба рақами "+PAY_NUM+" ("+PAY_NAME+") ":"")+"гузаронед."+(PAY_NUM?"":" Рақамро аз муаллим пурсед."),"card");
+el("div","2. Номи худро нависед ва тугмаро пахш кунед."+(PAY_TG?" Расидро ба @"+PAY_TG+" фиристед.":(CHECK_URL?" Расми чекро дар поён фиристед.":" Расиди пардохтро нигоҳ доред.")),"card");
 el("div","3. Муаллим пардохтро месанҷад ва дарсҳоро мекушояд.","card");
 const nm=el("input");nm.placeholder="Ном ва насаб";nm.value=myName;
-const b=el("button",store.get("a1_req")?"✅ Дархост фиристода шуд. Аз нав фиристодан":"✅ Ман пул гузаронидам","main",()=>{const v=nm.value.trim();if(v.length<2)return alert("Номро нависед.");
-const k=lesson;lesson=-1;send("Дархост",0,0,"");lesson=k;store.set("a1_req","1");b.textContent="✅ Дархост ба муаллим фиристода шуд";b.disabled=true});
+if(CHECK_URL)checkBox(nm);else{const b=el("button",store.get("a1_req")?"✅ Дархост фиристода шуд. Аз нав фиристодан":"✅ Ман пул гузаронидам","main",()=>{const v=nm.value.trim();if(v.length<2)return alert("Номро нависед.");
+const k=lesson;lesson=-1;send("Дархост",0,0,"");lesson=k;store.set("a1_req","1");b.textContent="✅ Дархост ба муаллим фиристода шуд";b.disabled=true})}
 el("button","🔄 Санҷидани иҷозат","opt",()=>location.reload());el("div","ID-и шумо: "+myId,"mut");scrollTo(0,0)}
 function draw(){if(step>=0&&!paid&&lesson>=FREE)return payPage();app.innerHTML="";const has=i=>!!store.get("a1_l"+(i+1));
 if(step<0){const done=L.map((l,i)=>i).filter(has).length;el("h2","Курси A1 — 24 дарс");el("div",done+" / 24 анҷом шуд","mut");el("div",null,"bar").innerHTML="<i style='width:"+done/24*100+"%'></i>";
