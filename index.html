@@ -524,12 +524,25 @@ el("div","Калимаро пахш кунед, гӯш кунед ва бо ов
 const row=(head,info,w,tj)=>{const d=el("div",null,"grammar-card");d.innerHTML="<b style='font-size:22px'>"+head+"</b> — "+info;const b=document.createElement("button");b.className="opt";b.textContent="🔊 "+w+" — "+tj;b.onclick=()=>say(w);d.appendChild(b)};
 SOUNDS.forEach(g=>{if(g===SOUNDS[0]){el("h2","Алифбо");ABC.forEach(a=>{const[l,n]=a[0].split(" ");row(l+" "+l.toLowerCase(),"номаш «"+n+"»",a[1],a[2])})}el("h2",g[0]);g[1].forEach(x=>row(x[0],x[1],x[2],x[3]))});
 el("button","Ба дарсҳо →","main",()=>draw());window.scrollTo(0,0)}
-function draw(){app.innerHTML="";const has=i=>!!store.get("a1_l"+(i+1));
+/* пардохт: 3 дарси аввал ройгон */
+const FREE=3,PRICE=249,PAY_NUM="",PAY_TG="";
+let paid=false,myId="",myName="";
+function payPage(){app.innerHTML="";el("button","← Ба рӯйхати дарсҳо","",()=>{step=-1;draw();scrollTo(0,0)});el("div","🔓","pop");el("h2","Курси пурра — "+PRICE+" сомонӣ");
+el("div","3 дарси аввал ройгон буд. Барои дарсҳои 4–24 пардохт лозим.","card");
+el("div","1. "+PRICE+" сомониро тавассути Алиф "+(PAY_NUM?"ба рақами "+PAY_NUM+" ":"")+"гузаронед."+(PAY_NUM?"":" Рақамро аз муаллим пурсед."),"card");
+el("div","2. Номи худро нависед ва тугмаро пахш кунед."+(PAY_TG?" Расидро ба @"+PAY_TG+" фиристед.":" Расиди пардохтро нигоҳ доред."),"card");
+el("div","3. Муаллим пардохтро месанҷад ва дарсҳоро мекушояд.","card");
+const nm=el("input");nm.placeholder="Ном ва насаб";nm.value=myName;
+const b=el("button",store.get("a1_req")?"✅ Дархост фиристода шуд. Аз нав фиристодан":"✅ Ман пул гузаронидам","main",()=>{const v=nm.value.trim();if(v.length<2)return alert("Номро нависед.");
+const k=lesson;lesson=-1;send("Дархост",0,0,"");lesson=k;store.set("a1_req","1");b.textContent="✅ Дархост ба муаллим фиристода шуд";b.disabled=true});
+el("button","🔄 Санҷидани иҷозат","opt",()=>location.reload());el("div","ID-и шумо: "+myId,"mut");scrollTo(0,0)}
+function draw(){if(step>=0&&!paid&&lesson>=FREE)return payPage();app.innerHTML="";const has=i=>!!store.get("a1_l"+(i+1));
 if(step<0){const done=L.map((l,i)=>i).filter(has).length;el("h2","Курси A1 — 24 дарс");el("div",done+" / 24 анҷом шуд","mut");el("div",null,"bar").innerHTML="<i style='width:"+done/24*100+"%'></i>";
+if(!paid)el("div","🎁 Дарсҳои 1–3 ройгон · Курси пурра "+PRICE+" сомонӣ","card");
 el("button","🔤 Алифбо ва талаффуз (аз ин ҷо сар кунед)","main",abc).style.margin="0 0 12px";
 if(isOwner)el("button","⚙️ Панели админ","main",()=>admin()).style.margin="0 0 12px";
 el("button","🏆 Ҷадвали пешсафон","main",showRank);myCerts();
-L.forEach((l,i)=>{const open=isOwner||i==0||has(i-1)||has(i);const b=el("button",null,"row",()=>{lesson=i;go(0)});b.innerHTML="<span class='ic' style='background:"+COL[i%7]+"33'>"+[...new Intl.Segmenter().segment(SC[i])][0].segment+"</span><span><b>"+(i+1)+". "+l[0]+"</b><br><span class='mut'>"+l[1]+"</span></span><span>"+(has(i)?"✅":open?"▶️":"🔒")+"</span>";if(PH[i]){const ic=b.querySelector(".ic");ic.textContent="";ic.style.background="url("+PH[i][0]+") center top/cover";ic.style.width=ic.style.height="52px";ic.style.flex="none"}b.disabled=!open});return}
+L.forEach((l,i)=>{const shut=!paid&&i>=FREE,open=shut||isOwner||i==0||has(i-1)||has(i);const b=el("button",null,"row",()=>{lesson=i;if(shut)return payPage();go(0)});b.innerHTML="<span class='ic' style='background:"+COL[i%7]+"33'>"+[...new Intl.Segmenter().segment(SC[i])][0].segment+"</span><span><b>"+(i+1)+". "+l[0]+"</b><br><span class='mut'>"+l[1]+"</span></span><span>"+(shut?"🔒":has(i)?"✅":open?"▶️":"🔒")+"</span>";if(PH[i]){const ic=b.querySelector(".ic");ic.textContent="";ic.style.background="url("+PH[i][0]+") center top/cover";ic.style.width=ic.style.height="52px";ic.style.flex="none"}b.disabled=!open});return}
 const steps=S[lesson];if(step==0)start();el("button","← Бозгашт","",()=>go(-1));el("div",null,"bar").innerHTML="<i style='width:"+(step+1)/steps.length*100+"%'></i>";banner();
 /* танҳо соҳиби бот: дарсро бе иҷрои машқҳо аз назар гузаронидан */
 if(isOwner){const k=step,last=k+2>=steps.length;el("div","👁 Назорат (танҳо шумо мебинед) · саҳифаи "+(k+1)+" / "+steps.length,"mut");el("button",last?"⏹ Ба рӯйхати дарсҳо":"⏭ Саҳифаи навбатӣ бе машқ","opt",()=>go(last?-1:k+1))}
@@ -588,7 +601,7 @@ try{await change(ls=>ls.filter(l=>l.trim().split(/\s/)[0]!=v).concat((v+" "+n).t
 if(sheet.get()){const rq=el("div");rq.textContent="Дархостҳо боркунӣ…";
 Promise.all([loadSheet(sheet.get()),readList()]).then(([rows,f])=>{const have=new Set(f.lines.map(l=>l.trim().split(/\s/)[0])),no=new Set((store.get("a1_no")||"").split(",")),w=new Map();
 rows.forEach(r=>{const v=String(r.ID||"").replace(/^id/,"");if(String(r["Дарс"]||"")=="Д0"&&/^\d{5,15}$/.test(v)&&!have.has(v)&&!no.has(v))w.set(v,String(r["Ном"]||"").replace(/\s+/g," ").trim())});
-rq.textContent="";const t=document.createElement("h2");t.textContent="📨 Дархостҳо: "+w.size;rq.appendChild(t);
+rq.textContent="";const t=document.createElement("h2");t.textContent="📨 Дархостҳо: "+w.size;rq.appendChild(t);const hint=document.createElement("div");hint.className="mut";hint.textContent="Пеш аз «Иҷозат» пардохти 249 сомониро дар Алиф санҷед.";rq.appendChild(hint);
 w.forEach((n,v)=>{const row=document.createElement("div");row.className="card";row.style.overflowWrap="anywhere";const d=document.createElement("div");d.textContent=(n||"Беном")+" · "+v;
 const ok=document.createElement("button");ok.className="main";ok.textContent="✅ Иҷозат";const x=document.createElement("button");x.textContent="Рад кардан";
 ok.onclick=async()=>{ok.disabled=true;try{await change(ls=>ls.filter(l=>l.trim().split(/\s/)[0]!=v).concat((v+" "+n).trim()));admin("✅ Иҷозат дода шуд. Хонанда баъди 1–10 дақиқа медарояд.")}catch(e){ok.disabled=false;alert(e.message)}};
@@ -1989,16 +2002,10 @@ const OWNER=["7215886835"]; /* соҳиби бот: ҳамеша медароя�
 let failed=false,ids=[];
 try{const r=await fetch("allow.txt?t="+Date.now(),{cache:"no-store"});if(r.ok)ids=(await r.text()).split("\n").map(l=>l.trim().split(/\s/)[0]);else failed=r.status!=404}catch(e){failed=true}
 isOwner=OWNER.includes(String(id));flush();
-if(id&&(OWNER.includes(String(id))||ids.includes(String(id)))){publicCerts().then(c=>{CERTS=c;if(step<0&&app.querySelector("button.row"))draw()}).catch(()=>{});return draw()}
+if(id){const u=Telegram.WebApp.initDataUnsafe.user;myId=String(id);myName=[u.first_name,u.last_name].filter(Boolean).join(" ");paid=isOwner||ids.includes(String(id));publicCerts().then(c=>{CERTS=c;if(step<0&&app.querySelector("button.row"))draw()}).catch(()=>{});return draw()}
 app.innerHTML="";el("div","🔒","pop");el("h2","Дастрасӣ пӯшида аст");
-if(!id)el("div","Ботро дар Telegram кушоед: @OlmoniomuzBot → тугмаи «Омӯзиш».","card");
-else if(failed)el("div","Пайвастшавӣ нашуд. Саҳифаро аз нав кушоед.","card");
-else{el("div","Номи худро нависед ва дархост фиристед. Баъди иҷозати муаллим барнома кушода мешавад.","card");
-const u=Telegram.WebApp.initDataUnsafe.user,nm=el("input");nm.placeholder="Ном ва насаб";nm.value=[u.first_name,u.last_name].filter(Boolean).join(" ");
-const b=el("button",store.get("a1_req")?"✅ Дархост фиристода шуд. Аз нав фиристодан":"📨 Дархости даромадан","main",()=>{const v=nm.value.trim();if(v.length<2)return alert("Номро нависед.");
-lesson=-1;send("Дархост",0,0,"");lesson=0;store.set("a1_req","1");b.textContent="✅ Дархост ба муаллим фиристода шуд";b.disabled=true});
-el("button","🔄 Санҷидани иҷозат","opt",()=>location.reload());
-el("div","ID-и шумо: "+id,"mut")}})();
+el("div","Ботро дар Telegram кушоед: @OlmoniomuzBot → тугмаи «Омӯзиш».","card");
+})();
 </script>
 <script>
 if ("serviceWorker" in navigator) {
